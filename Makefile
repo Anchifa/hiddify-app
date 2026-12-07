@@ -338,7 +338,7 @@ windows-zip-release:
 	$(GREEN)Successful$(DONE)
 
 windows-exe-release:
-	fastforge package \
+	dart pub global run fastforge:main package \
 	  --platform windows \
 	  --targets exe \
 	  --skip-clean \
