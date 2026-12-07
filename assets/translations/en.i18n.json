@@ -416,6 +416,8 @@
       "checkForUpdate": "Check for update",
       "betaUpdates": "Beta updates",
       "betaUpdatesMsg": "Get new versions before they are released to everyone",
+      "versionReporting": "App version reporting",
+      "versionReportingMsg": "When your subscription enables reporting, Trail sends its version, platform, observation time and a random installation ID. The report is linked to your subscription.",
       "openWorkingDir": "Open working directory",
       "sourceCode": "Source code",
       "telegramChannel": "Telegram channel",

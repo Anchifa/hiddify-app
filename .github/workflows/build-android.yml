@@ -28,6 +28,10 @@ on:
         description: The commit to build. Empty - the one of this run.
         type: string
         default: ''
+      version-report-url:
+        description: HTTPS endpoint for Trail version reporting. An empty value disables reporting.
+        type: string
+        default: ''
       generated-code:
         description: Take the generated code from this run's `generated-code` artifact (build.yml's codegen). Off, it is generated here.
         type: boolean
@@ -105,6 +109,8 @@ jobs:
           build: ${{ inputs.build-number }}
 
       - name: Build
+        env:
+          TRAIL_VERSION_REPORT_URL: ${{ inputs.version-report-url }}
         run: make android-${{ matrix.target }}-release
 
       - name: Upload debug symbols to Sentry

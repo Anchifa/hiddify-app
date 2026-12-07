@@ -63,7 +63,7 @@ endif
 
 # the app's commit, 7 characters as git abbreviates it, for the diagnostics report (app_diagnostics.dart)
 APP_COMMIT:=$(shell git rev-parse --short=7 HEAD 2>/dev/null)
-BUILD_ARGS=--dart-define sentry_dsn=$(SENTRY_DSN) --dart-define commit=$(APP_COMMIT)
+BUILD_ARGS=--dart-define sentry_dsn=$(SENTRY_DSN) --dart-define commit=$(APP_COMMIT) --dart-define="trail_version_report_url=$(TRAIL_VERSION_REPORT_URL)"
 DISTRIBUTOR_ARGS=--skip-clean --build-target $(TARGET) --build-dart-define sentry_dsn=$(SENTRY_DSN) --build-dart-define commit=$(APP_COMMIT)
 
 
@@ -282,7 +282,8 @@ android-apk-release:
 	  --skip-clean \
 	  --build-target=$(TARGET) \
 	  --build-target-platform=android-arm,android-arm64,android-x64 \
-	  --build-dart-define=sentry_dsn=$(SENTRY_DSN) --build-dart-define=commit=$(APP_COMMIT)
+	  --build-dart-define=sentry_dsn=$(SENTRY_DSN) --build-dart-define=commit=$(APP_COMMIT) \
+	  --build-dart-define="trail_version_report_url=$(TRAIL_VERSION_REPORT_URL)"
 	ls -R build/app/outputs
 
 android-aab-release:
@@ -343,6 +344,7 @@ windows-exe-release:
 	  --skip-clean \
 	  --build-target=$(TARGET) \
 	  --build-dart-define=sentry_dsn=$(SENTRY_DSN) --build-dart-define=commit=$(APP_COMMIT) \
+	  --build-dart-define="trail_version_report_url=$(TRAIL_VERSION_REPORT_URL)" \
 	  $(WINDOWS_PACKAGE_HOOK)
 
 windows-msix-release:

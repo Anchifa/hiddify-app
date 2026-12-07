@@ -6,6 +6,15 @@ name: OneDash Android
 
 on:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish a public release (onedash branch only)
+        type: boolean
+        default: false
+      version-report-url:
+        description: Optional HTTPS endpoint for this build
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -41,6 +50,7 @@ jobs:
       channel: prod
       targets: '["apk"]'
       generated-code: false
+      version-report-url: ${{ inputs.version-report-url || vars.TRAIL_VERSION_REPORT_URL }}
       build-number: ${{ needs.version.outputs.build }}
 
   # Windows Setup.exe, unsigned: Hiddify signs through Azure, and without its secrets the build stays
@@ -54,6 +64,7 @@ jobs:
     env:
       CHANNEL: prod
       IS_GITHUB_ACTIONS: 1
+      TRAIL_VERSION_REPORT_URL: ${{ inputs.version-report-url || vars.TRAIL_VERSION_REPORT_URL }}
     steps:
       - uses: actions/checkout@v6
       - uses: ./.github/actions/setup-flutter
@@ -80,6 +91,7 @@ jobs:
           if-no-files-found: error
 
   release:
+    if: inputs.publish && github.ref == 'refs/heads/onedash'
     needs: [version, android, windows]
     runs-on: ubuntu-latest
     permissions:

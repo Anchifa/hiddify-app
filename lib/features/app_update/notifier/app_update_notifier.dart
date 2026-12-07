@@ -8,6 +8,8 @@ import 'package:hiddify/features/app_update/data/app_update_data_providers.dart'
 import 'package:hiddify/features/app_update/model/app_update_failure.dart';
 import 'package:hiddify/features/app_update/model/remote_version_entity.dart';
 import 'package:hiddify/features/app_update/notifier/app_update_state.dart';
+import 'package:hiddify/features/profile/data/profile_parser.dart';
+import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/utils/utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -102,6 +104,35 @@ class AppUpdateNotifier extends _$AppUpdateNotifier with AppLogger {
       AppUpdateStateAvailable(:final versionInfo) => versionInfo,
       _ => null,
     };
+  }
+
+  final _stableVersion = RegExp(r'^[0-9]+\.[0-9]+\.[0-9]+$');
+
+  /// The highest minimum declared by a saved remote subscription above the installed version.
+  Version? requiredSubscriptionVersion(Iterable<ProfileEntity> profiles) {
+    final appInfo = ref.read(appInfoProvider).requireValue;
+    if (!appInfo.release.allowCustomUpdateChecker) return null;
+    final installed = Version.parse(appInfo.version);
+    var highest = installed;
+    for (final profile in profiles.whereType<RemoteProfileEntity>()) {
+      final raw = profile.populatedHeaders?[minAppVersionHeader];
+      if (raw is! String || !_stableVersion.hasMatch(raw)) continue;
+      try {
+        final minimum = Version.parse(raw);
+        if (minimum > highest) highest = minimum;
+      } on FormatException {
+        // A malformed version in a subscription must not break the update check.
+      }
+    }
+    return highest > installed ? highest : null;
+  }
+
+  /// A subscription only sets the threshold. The download still comes from the regular channel.
+  Future<RemoteVersionEntity?> checkSubscriptionMinimum(Version minimum) {
+    return ref.read(appUpdateRepositoryProvider).getLatestVersion().match((error) {
+      loggy.warning('failed to check the minimum subscription version', error);
+      return null;
+    }, (remote) => Version.parse(remote.version) >= minimum ? remote : null).run();
   }
 
   Future<void> ignoreRelease(RemoteVersionEntity version) async {

@@ -13,6 +13,7 @@ import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
 import 'package:hiddify/core/widget/adaptive_icon.dart';
 import 'package:hiddify/features/app_update/notifier/app_update_notifier.dart';
 import 'package:hiddify/features/app_update/notifier/app_update_state.dart';
+import 'package:hiddify/features/app_update/version_reporter.dart';
 import 'package:hiddify/gen/assets.gen.dart';
 import 'package:hiddify/utils/utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -115,6 +116,11 @@ class AboutPage extends HookConsumerWidget {
           SliverList(
             delegate: SliverChildListDelegate([
               ...conditionalTiles,
+              if (ref.watch(versionReporterProvider) != null)
+                ListTile(
+                  title: Text(t.pages.about.versionReporting),
+                  subtitle: Text(t.pages.about.versionReportingMsg),
+                ),
               if (conditionalTiles.isNotEmpty) const Divider(),
               ListTile(
                 title: Text(t.pages.about.reportProblem),

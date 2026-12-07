@@ -1,16 +1,14 @@
 package com.hiddify.hiddify
 
-import android.annotation.SuppressLint
-import android.content.Intent
 import android.Manifest
-import android.content.pm.PackageManager
+import android.content.Context
+import android.content.Intent
 import android.net.VpnService
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.IntentCompat
 import androidx.lifecycle.MutableLiveData
@@ -35,8 +33,7 @@ class MainActivity : FlutterFragmentActivity(), ServiceConnection.Callback {
         private const val TAG = "ANDROID/MyActivity"
         lateinit var instance: MainActivity
 
-        const val VPN_PERMISSION_REQUEST_CODE = 1001
-        const val NOTIFICATION_PERMISSION_REQUEST_CODE = 1010
+        private const val NOTIFICATION_PERMISSION_REQUESTED = "notification_permission_requested"
     }
 
     private val connection = ServiceConnection(this, this)
@@ -78,16 +75,11 @@ class MainActivity : FlutterFragmentActivity(), ServiceConnection.Callback {
     private var pendingStart: CompletableDeferred<Boolean>? = null
 
     /** Returns only after the permission dialogs are answered: true if the service was asked to start. */
-    @SuppressLint("NewApi")
     suspend fun startService(): Boolean = withContext(Dispatchers.Main) {
         // A second start while the dialogs are open waits for them instead of opening more.
         pendingStart?.let { return@withContext it.await() }
         val start = CompletableDeferred<Boolean>().also { pendingStart = it }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !ServiceNotification.checkPermission()) {
-            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-        } else {
-            startService0()
-        }
+        if (!requestNotificationPermissionOnce()) startService0()
         start.await()
     }
 
@@ -135,17 +127,22 @@ class MainActivity : FlutterFragmentActivity(), ServiceConnection.Callback {
             true
         }
     }
+    private fun requestNotificationPermissionOnce(): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || ServiceNotification.checkPermission()) return false
+
+        val permission = Manifest.permission.POST_NOTIFICATIONS
+        val preferences = getPreferences(Context.MODE_PRIVATE)
+        if (preferences.getBoolean(NOTIFICATION_PERMISSION_REQUESTED, false) ||
+            shouldShowRequestPermissionRationale(permission)
+        ) return false
+
+        preferences.edit().putBoolean(NOTIFICATION_PERMISSION_REQUESTED, true).apply()
+        notificationPermissionLauncher.launch(permission)
+        return true
+    }
+
     private val notificationPermissionLauncher =
-        registerForActivityResult(
-            ActivityResultContracts.RequestPermission(),
-        ) { isGranted ->
-            if (Settings.dynamicNotification && !isGranted) {
-                onServiceAlert(Alert.RequestNotificationPermission, null)
-                finishStart(false)
-            } else {
-                startService0()
-            }
-        }
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { startService0() }
 
     private val prepareLauncher =
         registerForActivityResult(
@@ -191,40 +188,5 @@ class MainActivity : FlutterFragmentActivity(), ServiceConnection.Callback {
             }
         }
         super.startActivityForResult(intent, requestCode, options)
-    }
-
-    @SuppressLint("NewApi")
-    private fun grantNotificationPermission() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            ActivityCompat.requestPermissions(
-                this,
-                arrayOf(Manifest.permission.POST_NOTIFICATIONS),
-                NOTIFICATION_PERMISSION_REQUEST_CODE
-            )
-        }
-    }
-
-    override fun onRequestPermissionsResult(
-        requestCode: Int,
-        permissions: Array<out String>,
-        grantResults: IntArray
-    ) {
-        if (requestCode == NOTIFICATION_PERMISSION_REQUEST_CODE) {
-            if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                lifecycleScope.launch { startService() }
-            } else onServiceAlert(Alert.RequestNotificationPermission, null)
-        }
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-    }
-
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == VPN_PERMISSION_REQUEST_CODE) {
-            if (resultCode == RESULT_OK) lifecycleScope.launch { startService() }
-            else onServiceAlert(Alert.RequestVPNPermission, null)
-        } else if (requestCode == NOTIFICATION_PERMISSION_REQUEST_CODE) {
-            if (resultCode == RESULT_OK) lifecycleScope.launch { startService() }
-            else onServiceAlert(Alert.RequestNotificationPermission, null)
-        }
     }
 }

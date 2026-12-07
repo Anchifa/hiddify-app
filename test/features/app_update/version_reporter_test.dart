@@ -1,0 +1,150 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hiddify/core/model/app_info_entity.dart';
+import 'package:hiddify/core/model/environment.dart';
+import 'package:hiddify/features/app_update/version_reporter.dart';
+import 'package:hiddify/features/profile/data/profile_parser.dart';
+import 'package:hiddify/features/profile/model/profile_entity.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+const _token = 'JFzbhAfA2Eon00FHXAslh6zRBbFNDdN2PY17Tej_3mo';
+final _endpoint = Uri.parse('https://reports.example.invalid/v1/client-version');
+
+ProfileEntity _remote(String? token) => ProfileEntity.remote(
+  id: 'profile-id',
+  active: true,
+  name: 'Test subscription',
+  url: 'https://example.invalid/profile',
+  lastUpdate: DateTime.utc(2026, 12, 7),
+  populatedHeaders: token == null ? null : {versionReportKeyHeader: token},
+);
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late SharedPreferences preferences;
+  late Dio client;
+  late List<RequestOptions> requests;
+  late DateTime now;
+  late bool offline;
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    preferences = await SharedPreferences.getInstance();
+    requests = [];
+    now = DateTime.utc(2026, 12, 7, 9);
+    offline = false;
+    client = Dio()
+      ..interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            requests.add(options);
+            if (offline) {
+              handler.reject(DioException(requestOptions: options, type: DioExceptionType.connectionError));
+            } else {
+              handler.resolve(Response<void>(requestOptions: options, statusCode: 204));
+            }
+          },
+        ),
+      );
+    addTearDown(() => client.close(force: true));
+  });
+
+  VersionReporter reporter([String version = '5.9.1503']) => VersionReporter(
+    endpoint: _endpoint,
+    client: client,
+    preferences: preferences,
+    appInfo: AppInfoEntity(
+      name: 'Trail',
+      version: version,
+      buildNumber: '5091503',
+      release: Release.general,
+      operatingSystem: 'windows',
+      operatingSystemVersion: 'test',
+      environment: Environment.prod,
+    ),
+    clock: () => now,
+  );
+
+  test('an enabled profile uses only its reporting token and the build endpoint', () async {
+    final agent = reporter();
+    await agent.report(_remote(null));
+    await agent.report(_remote('invalid'));
+    await agent.report(
+      ProfileEntity.local(
+        id: 'local',
+        active: true,
+        name: 'local',
+        lastUpdate: now,
+        populatedHeaders: {versionReportKeyHeader: _token},
+      ),
+    );
+    expect(requests, isEmpty);
+
+    final headers = ProfileParser.populateHeaders(
+      content: '//version-report-key: $_token\n{}',
+    ).getOrElse((failure) => throw failure);
+    expect(headers[versionReportKeyHeader], _token);
+    expect(ProfileParser.profileOverride(populatedHeaders: headers, userOverride: null), isNot(contains(_token)));
+    await agent.report(_remote(headers[versionReportKeyHeader] as String));
+
+    final request = requests.single;
+    expect(request.uri, _endpoint);
+    expect(request.followRedirects, isFalse);
+    expect(request.headers['Authorization'], 'Bearer $_token');
+    expect((request.data as Map).keys, unorderedEquals(['installation_id', 'version', 'platform', 'observed_at']));
+    expect((request.data as Map<String, Object?>)['observed_at'], now.toIso8601String());
+    expect((request.data as Map<String, Object?>)['platform'], 'windows');
+    expect((request.data as Map<String, Object?>)['installation_id'], matches(RegExp(r'^[a-f0-9-]{36}$')));
+  });
+
+  test('deduplicates triggers and reports an upgrade before the daily refresh', () async {
+    final agent = reporter();
+    await Future.wait([agent.report(_remote(_token)), agent.report(_remote(_token))]);
+    final installation = (requests.single.data as Map<String, Object?>)['installation_id'];
+    await reporter().report(_remote(_token));
+    expect(requests, hasLength(1));
+
+    final upgraded = reporter('5.9.1504');
+    await upgraded.report(_remote(_token));
+    expect(requests, hasLength(2));
+    expect((requests.last.data as Map<String, Object?>)['version'], '5.9.1504');
+    expect((requests.last.data as Map<String, Object?>)['installation_id'], installation);
+
+    now = now.add(const Duration(days: 1));
+    await upgraded.report(_remote(_token));
+    expect(requests, hasLength(3));
+    expect((requests.last.data as Map<String, Object?>)['observed_at'], now.toIso8601String());
+  });
+
+  test('keeps the original timestamp and ID when a failed send is retried after restart', () async {
+    offline = true;
+    final originalTime = now;
+    await reporter().report(_remote(_token));
+    expect(requests, hasLength(1));
+
+    offline = false;
+    now = now.add(const Duration(hours: 2));
+    await reporter().report(_remote(_token));
+    await reporter().report(_remote(_token));
+    expect(requests, hasLength(2));
+    expect((requests.last.data as Map<String, Object?>)['observed_at'], originalTime.toIso8601String());
+    expect(
+      (requests.last.data as Map<String, Object?>)['installation_id'],
+      (requests.first.data as Map<String, Object?>)['installation_id'],
+    );
+  });
+
+  test('allows just a fixed HTTPS endpoint without embedded credentials or query', () {
+    expect(VersionReporter.parseEndpoint(_endpoint.toString()), _endpoint);
+    for (final raw in [
+      '',
+      'http://example.invalid/v1/client-version',
+      'https://example.invalid/else',
+      'https://user@example.invalid/v1/client-version',
+      'https://example.invalid/v1/client-version?q=1',
+    ]) {
+      expect(VersionReporter.parseEndpoint(raw), isNull);
+    }
+  });
+}

@@ -43,6 +43,9 @@ typedef DownloadRetryCallback = void Function(ProfileDownloadFailure failure, in
 /// The longest update interval a subscription can ask for, in hours: a year.
 const maxUpdateIntervalHours = 24 * 365;
 
+const minAppVersionHeader = 'min-app-version';
+const versionReportKeyHeader = 'version-report-key';
+
 class ProfileParser with InfraLogger {
   // Synthetic sentinel assigned to `total` for "unlimited" traffic (subscription-userinfo total=0 or
   // missing). It MUST stay above the 10 TB "unlimited" threshold the UI uses to decide whether to show
@@ -83,6 +86,8 @@ class ProfileParser with InfraLogger {
     // on Android (applied by oneDashProfileAppsProvider)
     'route-rule',
     'per-app-proxy',
+    minAppVersionHeader,
+    versionReportKeyHeader,
   ];
 
   final DioHttpClient _httpClient;
