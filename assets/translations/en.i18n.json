@@ -983,7 +983,7 @@
       "updateNow": "Update now",
       "downloading": "Downloading…",
       "installing": "Starting the installer…",
-      "allowInstall": "Allow Hiddify to install apps in the settings that opened, then try again.",
+      "allowInstall": "In Android settings, allow @:common.appTitle to install apps from this source, then return to the app. Android will open the update confirmation.",
       "failed": "The update could not be installed.",
       "openPage": "Open the release page",
       "tryAgain": "Try again"
