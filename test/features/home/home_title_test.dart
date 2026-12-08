@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hiddify/core/app_info/app_info_provider.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/model/app_info_entity.dart';
+import 'package:hiddify/core/model/constants.dart';
 import 'package:hiddify/core/model/environment.dart';
 import 'package:hiddify/features/home/widget/home_page.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -36,7 +37,7 @@ void main() {
         ),
       ),
     );
-    final title = find.textContaining('Hiddify', findRichText: true);
+    final title = find.textContaining(Constants.appName, findRichText: true);
     final first = tester.getTopLeft(title);
 
     expect(bundle.held, isTrue);
@@ -52,7 +53,7 @@ void main() {
 class _AppInfo extends AppInfo {
   @override
   Future<AppInfoEntity> build() async => const AppInfoEntity(
-    name: 'Hiddify',
+    name: Constants.appName,
     version: '5.9.15',
     buildNumber: '1',
     release: Release.general,
