@@ -20,7 +20,7 @@ final _appliedPerAppProxy = PreferencesNotifier.create<String, String>("onedash_
 /// watched in App like appBasedRoutingProvider, which turns the list into the excluded packages.
 final oneDashProfileAppsProvider = Provider<void>((ref) {
   ref.listen<AsyncValue<ProfileEntity?>>(activeProfileProvider, (_, next) {
-    final value = next.valueOrNull?.populatedHeaders?['per-app-proxy']?.toString().trim();
+    final value = next.value?.populatedHeaders?['per-app-proxy']?.toString().trim();
     if (value == null || value.isEmpty || value == ref.read(_appliedPerAppProxy)) return;
     unawaited(_apply(ref, value));
   }, fireImmediately: true);

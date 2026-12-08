@@ -763,6 +763,49 @@ void main() {
     });
   });
 
+  test("Trail subscription routes and block-quic are applied together", () {
+    final encodedRules = base64.encode(
+      utf8.encode(
+        jsonEncode({
+          "rules": [
+            {
+              "enabled": true,
+              "domain": ["subscription.example"],
+            },
+            {
+              "enabled": false,
+              "domain": ["disabled.example"],
+            },
+          ],
+        }),
+      ),
+    );
+    final headers = ProfileParser.populateHeaders(
+      content: '',
+      remoteHeaders: {"route-rule": encodedRules, "block-quic": "true"},
+    ).getOrElse((failure) => fail("headers did not parse: $failure"));
+    final override = ProfileParser.profileOverride(populatedHeaders: headers, userOverride: null);
+
+    final options = ProfileParser.applyProfileOverride({
+      "route-rule": {
+        "rules": [
+          {
+            "enabled": true,
+            "domain": ["local.example"],
+          },
+        ],
+      },
+    }, override);
+
+    expect(options["block-quic"], isTrue);
+    expect(options, isNot(contains("profile-route-rules")));
+    final route = options["route-rule"] as Map<String, dynamic>;
+    final rules = (route["rules"] as List<Object?>).cast<Map<String, dynamic>>();
+    expect(rules.length, 2, reason: 'Route rules: $rules');
+    expect(rules[0]["domain"], ["subscription.example"]);
+    expect(rules[1]["domain"], ["local.example"]);
+  });
+
   group("profileOverride - old boolean headers are dropped", () {
     test("enable-warp is ignored", () {
       expect(decodeOverride(headers: {"enable-warp": "true"}).containsKey("chain-status"), isFalse);

@@ -95,10 +95,10 @@ class App extends HookConsumerWidget with WidgetsBindingObserver, PresLogger {
     useEffect(() {
       if (versionReporter == null) return null;
 
-      void report() => unawaited(versionReporter.report(ref.read(activeProfileProvider).valueOrNull));
+      void report() => unawaited(versionReporter.report(ref.read(activeProfileProvider).value));
 
       final profileSubscription = ref.listenManual(activeProfileProvider, (_, next) {
-        unawaited(versionReporter.report(next.valueOrNull));
+        unawaited(versionReporter.report(next.value));
       }, fireImmediately: true);
       final lifecycle = AppLifecycleListener(onResume: report);
       final timer = Timer.periodic(const Duration(minutes: 15), (_) {
@@ -128,7 +128,7 @@ class App extends HookConsumerWidget with WidgetsBindingObserver, PresLogger {
             .then<void>((_) async {
               if (!context.mounted) return;
               final updater = ref.read(appUpdateNotifierProvider.notifier);
-              final profiles = ref.read(profilesNotifierProvider).valueOrNull ?? const [];
+              final profiles = ref.read(profilesNotifierProvider).value ?? const [];
               final minimum = updater.requiredSubscriptionVersion(profiles);
               if (minimum != null && minimum == offeredMinimum) return;
               if (minimum == null) offeredMinimum = null;
@@ -138,7 +138,7 @@ class App extends HookConsumerWidget with WidgetsBindingObserver, PresLogger {
               final release = urgentRelease ?? (startup ? await updater.checkOnStart() : null);
               if (!context.mounted || release == null) return;
               if (urgentRelease != null) {
-                final refreshed = ref.read(profilesNotifierProvider).valueOrNull ?? const [];
+                final refreshed = ref.read(profilesNotifierProvider).value ?? const [];
                 if (updater.requiredSubscriptionVersion(refreshed) != minimum) return;
                 offeredMinimum = minimum;
               }
