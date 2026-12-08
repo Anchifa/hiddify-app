@@ -1,4 +1,4 @@
-# OneDash: the Android APKs and the Windows installer of this fork, published as a GitHub release named
+# Trail: the Android APKs and the Windows installer of this fork, published as a GitHub release named
 # after pubspec's version, which the app's own updater (Constants.githubReleasesApiUrl) finds and installs.
 # Run by hand. release.yml, winget.yml and windows-store-sync.yml are turned off in the fork: the
 # release's tag would otherwise start Hiddify's own release of every platform.
@@ -8,7 +8,11 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: Publish a public release (onedash branch only)
+        description: Publish a release (stable releases require the onedash branch)
+        type: boolean
+        default: false
+      prerelease:
+        description: With publish enabled, publish a beta release from the selected branch
         type: boolean
         default: false
       release-notes:
@@ -95,7 +99,9 @@ jobs:
           if-no-files-found: error
 
   release:
-    if: inputs.publish && github.ref == 'refs/heads/onedash'
+    if: >-
+      inputs.publish && github.ref_type == 'branch' &&
+      (inputs.prerelease || github.ref == 'refs/heads/onedash')
     needs: [version, android, windows]
     runs-on: ubuntu-latest
     permissions:
@@ -111,9 +117,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_NOTES: ${{ inputs.release-notes }}
           TAG: v${{ needs.version.outputs.name }}
+          BUILD_NUMBER: ${{ needs.version.outputs.build }}
+          PRERELEASE: ${{ inputs.prerelease }}
         run: |
           set -euo pipefail
           ls -l out
+          title="Trail $TAG"
+          release_options=()
+          if [[ "$PRERELEASE" == true ]]; then
+            TAG="$TAG+$BUILD_NUMBER"
+            title="$title (beta)"
+            release_options+=(--prerelease --latest=false)
+          fi
           notes_file="$RUNNER_TEMP/onedash-release-notes.md"
           if [[ -n "$RELEASE_NOTES" ]]; then
             printf '%s\n' "$RELEASE_NOTES" > "$notes_file"
@@ -123,5 +138,5 @@ jobs:
           gh release create "$TAG" out/*.apk out/*.exe \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
-            --title "Trail $TAG" \
-            --notes-file "$notes_file"
+            --title "$title" \
+            --notes-file "$notes_file" "${release_options[@]}"

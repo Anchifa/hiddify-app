@@ -4,6 +4,11 @@
 > - own Android id `app.onedash.client` and name, so it installs beside Hiddify; updates from this fork's releases;
 > - Windows installer with its own ID and a `OneDash` install folder for upgrades from older versions;
 > - Android APKs and the Windows installer are built by `.github/workflows/onedash.yml`.
+>
+> To offer a pilot through in-app updates, run **Trail Android and Windows** from the pilot branch with
+> `publish` and `prerelease` enabled. Testers enable **Beta updates** and select **Check for updates** in
+> **About**. Give each pilot that testers should install a higher major, minor or patch version than
+> the one they have. The updater does not use build numbers to decide whether to offer an update.
 
 <div dir="ltr" align=center>
 

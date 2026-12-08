@@ -1,5 +1,9 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hiddify/core/http_client/dio_http_client.dart';
+import 'package:hiddify/core/model/constants.dart';
 import 'package:hiddify/core/model/environment.dart';
+import 'package:hiddify/features/app_update/data/app_update_repository.dart';
 import 'package:hiddify/features/app_update/data/github_release_parser.dart';
 import 'package:hiddify/features/app_update/model/install_kind.dart';
 import 'package:hiddify/features/app_update/model/remote_version_entity.dart';
@@ -28,6 +32,26 @@ Map<String, dynamic> _release(
 };
 
 void main() {
+  test('Trail pilots are offered only when beta updates are enabled', () async {
+    final stable = _release('v5.9.1504');
+    final pilot = _release(
+      'v6.0.0+6000000',
+      prerelease: true,
+      assets: ['Hiddify-Android-arm64.apk', 'Hiddify-Windows-Setup-x64.exe'],
+    );
+    final repository = AppUpdateRepositoryImpl(httpClient: _ReleaseListClient([pilot, stable]));
+
+    final regular = await repository.getLatestVersion().run();
+    expect(regular.getOrElse((error) => fail('$error')).releaseTag, 'v5.9.1504');
+
+    final beta = await repository.getLatestVersion(includePreReleases: true).run();
+    final selected = beta.getOrElse((error) => fail('$error'));
+    expect(selected.releaseTag, 'v6.0.0+6000000');
+    expect(selected.flavor, Environment.prod);
+    expect(InstallKind.androidApk.assetIn(selected, abis: ['arm64-v8a'])?.name, 'Hiddify-Android-arm64.apk');
+    expect(InstallKind.windowsSetup.assetIn(selected)?.name, 'Hiddify-Windows-Setup-x64.exe');
+  });
+
   group('a release tag', () {
     test('names its version', () {
       final release = GithubReleaseParser.parse(_release('v5.4.0', assets: ['Hiddify-MacOS.dmg']))!;
@@ -174,4 +198,29 @@ void main() {
     expect(Release.isMsix(r'C:\Program Files\WindowsApps\Hiddify_5.4.0.0_x64__abc\hiddify.exe'), isTrue);
     expect(Release.isMsix(r'C:\Program Files\Hiddify\Hiddify.exe'), isFalse);
   });
+}
+
+class _ReleaseListClient extends DioHttpClient {
+  _ReleaseListClient(this.releases) : super(timeout: const Duration(seconds: 1), userAgent: 'test', debug: false);
+
+  final List<Map<String, dynamic>> releases;
+
+  @override
+  Future<Response<T>> get<T>(
+    String url, {
+    CancelToken? cancelToken,
+    String? userAgent,
+    Map<String, String> headers = const {},
+    ({String username, String password})? credentials,
+    bool proxyOnly = false,
+    bool directOnly = false,
+    ResponseType? responseType,
+  }) async {
+    expect(url, Constants.githubReleasesApiUrl);
+    return Response(
+      requestOptions: RequestOptions(path: url),
+      statusCode: 200,
+      data: releases as T,
+    );
+  }
 }
