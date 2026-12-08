@@ -82,6 +82,9 @@ SignedUninstaller=yes
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: {% if CREATE_DESKTOP_ICON != true %}unchecked{% else %}checkedonce{% endif %}
 Name: "launchAtStartup"; Description: "{cm:AutoStartProgram,{{DISPLAY_NAME}}}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: {% if LAUNCH_AT_STARTUP != true %}unchecked{% else %}checkedonce{% endif %}
 [InstallDelete]
+; Remove the Start menu and desktop shortcuts created by the OneDash installer.
+Type: files; Name: "{autoprograms}\OneDash.lnk"
+Type: files; Name: "{autodesktop}\OneDash.lnk"
 ; Before 5.9.1 the core ran from core\Hiddify.exe; it is HiddifyCoreEngine.exe beside the app now.
 Type: filesandordirs; Name: "{app}\core"
 ; The console launcher was HiddifyCli.exe before HiddifyCore.exe (a core that still ships it puts it back).
@@ -96,7 +99,7 @@ Name: "{autoprograms}\{{DISPLAY_NAME}}"; Filename: "{app}\{{EXECUTABLE_NAME}}"
 Name: "{autodesktop}\{{DISPLAY_NAME}}"; Filename: "{app}\{{EXECUTABLE_NAME}}"; Tasks: desktopicon
 ; --autostart: when the app's own autostart entry launched a copy first, this one exits without
 ; showing that copy's window, which would undo a silent start.
-Name: "{userstartup}\{{DISPLAY_NAME}}"; Filename: "{app}\{{EXECUTABLE_NAME}}"; Parameters: "--autostart"; WorkingDir: "{app}"; Tasks: launchAtStartup
+Name: "{userstartup}\OneDash"; Filename: "{app}\{{EXECUTABLE_NAME}}"; Parameters: "--autostart"; WorkingDir: "{app}"; Tasks: launchAtStartup
 [Registry]
 ; A "Run as administrator" compatibility layer left on the app's path by an older install (or set
 ; by hand) makes CreateProcess refuse the app with error 740, so the launch at the end of Setup

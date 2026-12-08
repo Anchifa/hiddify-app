@@ -2,6 +2,7 @@ package com.hiddify.hiddify.bg
 import android.util.Log
 
 import com.hiddify.hiddify.Application
+import com.hiddify.hiddify.R
 import com.hiddify.hiddify.Settings
 import android.content.Intent
 import android.content.pm.PackageManager.NameNotFoundException
@@ -106,7 +107,7 @@ class VPNService : VpnService(), PlatformInterfaceWrapper {
 //        service.fileDescriptor?.close()
 
         val builder = Builder()
-            .setSession("hiddify")
+            .setSession(getString(R.string.app_name))
             .setMtu(options.mtu)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {

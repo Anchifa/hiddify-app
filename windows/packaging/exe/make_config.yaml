@@ -1,8 +1,8 @@
-# OneDash: own installer id, name and folder, so it does not replace Hiddify
+# Keep the OneDash installer ID and directory for upgrades to Trail.
 app_id: B7BA41AD-515C-4422-B37A-C95002C40BDD
-publisher_name: OneDash
+publisher_name: Trail
 publisher_url: https://github.com/Anchifa/hiddify-app
-display_name: OneDash
+display_name: Trail
 create_desktop_icon: true
 install_dir_name: "{autopf64}\\OneDash"
 setup_icon_file: windows\runner\resources\app_icon.ico
