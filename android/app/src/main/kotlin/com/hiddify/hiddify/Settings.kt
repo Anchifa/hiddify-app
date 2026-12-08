@@ -1,6 +1,7 @@
 package com.hiddify.hiddify
 
 import android.content.Context
+import android.content.SharedPreferences
 import android.util.Base64
 import com.hiddify.hiddify.bg.ProxyService
 import com.hiddify.hiddify.bg.VPNService
@@ -66,6 +67,37 @@ object Settings {
     var serviceMode: String
         get() = preferences.getString(SettingsKey.SERVICE_MODE, ServiceMode.VPN)!!
         set(value) = preferences.edit().putString(SettingsKey.SERVICE_MODE, value).apply()
+
+    /** The kill switch (ConfigOptions.killSwitch): only holding the app's connect button stops the VPN. */
+    val killSwitch: Boolean
+        get() = preferences.getBoolean(SettingsKey.KILL_SWITCH, false)
+
+    /** With the kill switch on, only holding the app's connect button stops the VPN. */
+    val killSwitchHold: Boolean
+        get() = preferences.getBoolean(SettingsKey.KILL_SWITCH_HOLD, true)
+
+    /** While the kill switch blocks, the local network still gets through (printers, a NAS, the router). */
+    val killSwitchAllowLan: Boolean
+        get() = preferences.getBoolean(SettingsKey.KILL_SWITCH_ALLOW_LAN, true)
+
+    /** Calls [onOff] once the kill switch is turned off; the returned listener must be kept and unwatched. */
+    fun watchKillSwitchOff(onOff: () -> Unit): SharedPreferences.OnSharedPreferenceChangeListener =
+        SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == SettingsKey.KILL_SWITCH && !killSwitch) onOff()
+        }.also { preferences.registerOnSharedPreferenceChangeListener(it) }
+
+    /**
+     * Calls [onChange] when a setting that decides what a widget tap does changes: the service
+     * mode, the kill switch and its hold-to-stop. The returned listener must be kept: the
+     * preferences hold it weakly.
+     */
+    fun watchWidgetTap(onChange: () -> Unit): SharedPreferences.OnSharedPreferenceChangeListener =
+        SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == SettingsKey.SERVICE_MODE || key == SettingsKey.KILL_SWITCH || key == SettingsKey.KILL_SWITCH_HOLD) onChange()
+        }.also { preferences.registerOnSharedPreferenceChangeListener(it) }
+
+    fun unwatch(listener: SharedPreferences.OnSharedPreferenceChangeListener) =
+        preferences.unregisterOnSharedPreferenceChangeListener(listener)
 
     var configOptions: String
         get() = preferences.getString(SettingsKey.CONFIG_OPTIONS, "")!!

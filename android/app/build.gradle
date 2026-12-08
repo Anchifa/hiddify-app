@@ -1,10 +1,9 @@
 
 plugins { 
     id "com.android.application" 
-    id "org.jetbrains.kotlin.android" 
     id "dev.flutter.flutter-gradle-plugin" 
-    id "com.google.protobuf" version "0.9.4" 
-    id "com.squareup.wire" version "5.3.1"
+    id "com.google.protobuf" version "0.10.0" 
+    id "com.squareup.wire" version "6.4.7"
 }
 
 wire {
@@ -69,10 +68,6 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = '17'
-    }
-
     sourceSets {
         main.java.srcDirs += 'src/main/kotlin'
     }
@@ -92,7 +87,10 @@ android {
 
     splits {
         abi {
-            enable true
+            // An app bundle is split by Google Play itself; with ABI splits on, AGP 9's optimized
+            // resource shrinking leaves one shrunk-resources file per APK and bundleRelease fails
+            // (issuetracker.google.com/402800800).
+            enable !gradle.startParameter.taskNames.any { it.toLowerCase().contains("bundle") }
             reset()
             //noinspection ChromeOsAbiSupport
             include "x86_64", "armeabi-v7a", "arm64-v8a"
@@ -130,6 +128,7 @@ android {
     buildFeatures {
         viewBinding true
         aidl true
+        buildConfig true
     }
 
     packaging {
@@ -148,6 +147,12 @@ android.applicationVariants.all { variant ->
     }
 }
 
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
+}
+
 flutter {
     source '../..'
 }
@@ -161,13 +166,15 @@ dependencies {
     implementation 'androidx.activity:activity-ktx:1.10.1'
     implementation 'androidx.lifecycle:lifecycle-livedata-ktx:2.8.7'
     implementation "androidx.compose.ui:ui:1.7.8"
-    implementation("com.squareup.wire:wire-grpc-client:5.3.1")
+    implementation("com.squareup.wire:wire-grpc-client:6.4.7")
 
     implementation 'io.grpc:grpc-okhttp:1.64.0'
     implementation 'io.grpc:grpc-protobuf-lite:1.64.0'
     implementation 'io.grpc:grpc-stub:1.64.0'
 //    protoPath(project(':hiddify_api'))
 //    implementation project(':hiddify_api')
+
+    testImplementation 'junit:junit:4.13.2'
 
     androidTestImplementation 'androidx.test.ext:junit:1.2.1'
     androidTestImplementation 'androidx.test:runner:1.6.2'

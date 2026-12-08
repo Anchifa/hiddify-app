@@ -1,6 +1,6 @@
 import 'package:dartx/dartx.dart';
-import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hiddify/core/app_info/app_info_provider.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/router/bottom_sheets/bottom_sheets_notifier.dart';
@@ -12,6 +12,7 @@ import 'package:hiddify/features/proxy/active/active_proxy_card.dart';
 import 'package:hiddify/features/proxy/active/active_proxy_delay_indicator.dart';
 import 'package:hiddify/gen/assets.gen.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sliver_tools/sliver_tools.dart';
 
 class HomePage extends HookConsumerWidget {
@@ -33,34 +34,25 @@ class HomePage extends HookConsumerWidget {
         //         },
         //       )
         //     : null,
-        title: Row(
-          children: [
-            Assets.images.logo.svg(height: 24),
-            const Gap(8),
-            Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(text: t.common.appTitle),
-                  const TextSpan(text: " "),
-                  const WidgetSpan(child: AppVersionLabel(), alignment: PlaceholderAlignment.middle),
-                ],
-              ),
-            ),
-          ],
-        ),
+        title: const HomeTitle(),
         actions: [
           // IconButton(
           //     onPressed: () => const QuickSettingsRoute().push(context),
-          //     icon: const Icon(FluentIcons.options_24_filled),
+          //     icon: const Icon(Icons.tune_rounded),
           //     material: (context, platform) => MaterialIconButtonData(
           //           tooltip: t.config.quickSettings,
           //         )),
           // IconButton(
           //     onPressed: () => const AddProfileRoute().push(context),
-          //     icon: const Icon(FluentIcons.add_circle_24_filled),
+          //     icon: const Icon(Icons.add_circle_rounded),
           //     material: (context, platform) => MaterialIconButtonData(
           //           tooltip: t.profile.add.buttonText,
           //         )),
+          IconButton(
+            tooltip: t.pages.leakTest.title,
+            icon: const Icon(Icons.policy_outlined),
+            onPressed: () => context.goNamed('leakTest'),
+          ),
           Semantics(
             key: const ValueKey("profile_add_button"),
             label: t.pages.profiles.add,
@@ -223,6 +215,34 @@ class HomePage extends HookConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// The logo, the app's name and its version, at the top of the home page.
+class HomeTitle extends ConsumerWidget {
+  const HomeTitle({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(translationsProvider).requireValue;
+    return Row(
+      children: [
+        // Both sides: the SVG is decoded after the first frame, and until then flutter_svg lays
+        // out an empty box of the given size. With the height alone that box had no width,
+        // so the title moved right when the logo arrived (#2789).
+        Assets.images.logo.svg(width: 24, height: 24),
+        const Gap(8),
+        Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(text: t.common.appTitle),
+              const TextSpan(text: " "),
+              const WidgetSpan(child: AppVersionLabel(), alignment: PlaceholderAlignment.middle),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

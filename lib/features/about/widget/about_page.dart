@@ -1,5 +1,3 @@
-import 'package:fluentui_system_icons/fluentui_system_icons.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:gap/gap.dart';
 import 'package:hiddify/core/app_info/app_info_provider.dart';
@@ -17,6 +15,7 @@ import 'package:hiddify/features/app_update/version_reporter.dart';
 import 'package:hiddify/gen/assets.gen.dart';
 import 'package:hiddify/utils/utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AboutPage extends HookConsumerWidget {
   const AboutPage({super.key});
@@ -38,6 +37,8 @@ class AboutPage extends HookConsumerWidget {
           return ref.read(inAppNotificationControllerProvider).showErrorToast(t.presentShortError(error));
         case AppUpdateStateNotAvailable():
           return ref.read(inAppNotificationControllerProvider).showSuccessToast(t.pages.about.notAvailableMsg);
+        default:
+          break;
       }
     });
 
@@ -47,7 +48,7 @@ class AboutPage extends HookConsumerWidget {
           title: Text(t.pages.about.checkForUpdate),
           trailing: switch (appUpdate) {
             AppUpdateStateChecking() => const SizedBox(width: 24, height: 24, child: CircularProgressIndicator()),
-            _ => const Icon(FluentIcons.arrow_sync_24_regular),
+            _ => const Icon(Icons.sync_rounded),
           },
           onTap: () async {
             await ref.read(appUpdateNotifierProvider.notifier).check();
@@ -63,7 +64,7 @@ class AboutPage extends HookConsumerWidget {
       if (PlatformUtils.isDesktop)
         ListTile(
           title: Text(t.pages.about.openWorkingDir),
-          trailing: const Icon(FluentIcons.open_folder_24_regular),
+          trailing: const Icon(Icons.folder_open_rounded),
           onTap: () async {
             final path = ref.watch(appDirectoriesProvider).requireValue.workingDir.uri;
             await UriUtils.tryLaunch(path);
@@ -125,21 +126,21 @@ class AboutPage extends HookConsumerWidget {
               ListTile(
                 title: Text(t.pages.about.reportProblem),
                 subtitle: Text(t.pages.about.reportProblemMsg),
-                trailing: const Icon(FluentIcons.chat_warning_24_regular),
+                trailing: const Icon(Icons.feedback_outlined),
                 onTap: () async {
                   await ref.read(dialogNotifierProvider.notifier).showReportProblem();
                 },
               ),
               ListTile(
                 title: Text(t.pages.about.sourceCode),
-                trailing: const Icon(FluentIcons.open_24_regular),
+                trailing: const Icon(Icons.open_in_new_rounded),
                 onTap: () async {
                   await UriUtils.tryLaunch(Uri.parse(Constants.githubUrl));
                 },
               ),
               ListTile(
                 title: Text(t.pages.about.telegramChannel),
-                trailing: const Icon(FluentIcons.open_24_regular),
+                trailing: const Icon(Icons.open_in_new_rounded),
                 onTap: () async {
                   await UriUtils.tryLaunchAppOrWeb(
                     Uri.parse(Constants.telegramChannelAppUrl),
@@ -149,14 +150,14 @@ class AboutPage extends HookConsumerWidget {
               ),
               ListTile(
                 title: Text(t.pages.about.termsAndConditions),
-                trailing: const Icon(FluentIcons.open_24_regular),
+                trailing: const Icon(Icons.open_in_new_rounded),
                 onTap: () async {
                   await UriUtils.tryLaunch(Uri.parse(Constants.termsAndConditionsUrl));
                 },
               ),
               ListTile(
                 title: Text(t.pages.about.privacyPolicy),
-                trailing: const Icon(FluentIcons.open_24_regular),
+                trailing: const Icon(Icons.open_in_new_rounded),
                 onTap: () async {
                   await UriUtils.tryLaunch(Uri.parse(Constants.privacyPolicyUrl));
                 },
