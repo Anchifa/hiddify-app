@@ -866,6 +866,7 @@
             "other": "+$n apps"
           },
           "autoTag": "Auto",
+          "requiredBypass": "Bypass VPN · Set by subscription",
           "outsideVpn": "Outside the VPN",
           "ruleWontApply": "Outside the VPN · rule won’t apply",
           "notInstalled": "Not installed",

@@ -581,6 +581,7 @@
             "many": "+$n приложений"
           },
           "autoTag": "Авто",
+          "requiredBypass": "Мимо VPN · Задано подпиской",
           "outsideVpn": "Вне VPN",
           "ruleWontApply": "Вне VPN · правило не сработает",
           "notInstalled": "Не установлено",

@@ -53,6 +53,7 @@ typedef ReceivedCallback = void Function(ReceivedSubscription received);
 /// The longest update interval a subscription can ask for, in hours: a year.
 const maxUpdateIntervalHours = 24 * 365;
 
+const requiredBypassAppsHeader = 'per-app-proxy-required';
 const minAppVersionHeader = 'min-app-version';
 const versionReportKeyHeader = 'version-report-key';
 
@@ -99,6 +100,7 @@ class ProfileParser with InfraLogger {
     // on Android (applied by oneDashProfileAppsProvider)
     'route-rule',
     'per-app-proxy',
+    requiredBypassAppsHeader,
     minAppVersionHeader,
     versionReportKeyHeader,
     'block-quic',
@@ -695,6 +697,24 @@ class ProfileParser with InfraLogger {
     return {'enable-fragment': true, 'fragment-size': size, 'fragment-sleep': sleep};
   }
 
+  static final _androidPackageName = RegExp(r'^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)*$');
+
+  /// The mandatory Android bypass list uses the same base64 JSON format as per-app-proxy.
+  static Set<String> requiredBypassApps(Map<String, dynamic>? headers) {
+    final value = headers?[requiredBypassAppsHeader]?.toString().trim();
+    if (value == null || value.isEmpty) return const {};
+    try {
+      final decoded = jsonDecode(utf8.decode(base64.decode(base64.normalize(value))));
+      if (decoded is! List) return const {};
+      return {
+        for (final item in decoded)
+          if (item is String && _androidPackageName.hasMatch(item.trim())) item.trim(),
+      };
+    } on FormatException {
+      return const {};
+    }
+  }
+
   static String profileOverride({
     required Map<String, dynamic>? populatedHeaders,
     required UserOverride? userOverride,
@@ -703,6 +723,7 @@ class ProfileParser with InfraLogger {
 
     // Consume the raw subscription inputs; the output config uses structured
     // keys, so these string values must not leak through unchanged.
+    headers.remove(requiredBypassAppsHeader);
     final fragmentInput = headers.remove('fragment')?.toString();
     final extraSecurityInput = headers.remove('extra-security')?.toString();
     final keepTopInput = headers.remove('keep-top')?.toString();

@@ -7,12 +7,14 @@ import 'package:hiddify/core/model/directories.dart';
 import 'package:hiddify/core/model/environment.dart';
 import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/core/preferences/general_preferences.dart';
+import 'package:hiddify/core/preferences/preferences_provider.dart';
 import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
 import 'package:hiddify/core/router/dialog/widgets/admin_bg_service_dialogs.dart';
 import 'package:hiddify/core/utils/exception_handler.dart';
 import 'package:hiddify/features/connection/model/connection_failure.dart';
 import 'package:hiddify/features/connection/model/connection_status.dart';
 import 'package:hiddify/features/profile/data/profile_data_providers.dart';
+import 'package:hiddify/features/profile/data/profile_parser.dart';
 import 'package:hiddify/features/profile/data/profile_path_resolver.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
@@ -122,13 +124,15 @@ class ConnectionRepositoryImpl with ExceptionHandler, InfraLogger implements Con
         (_) =>
             TaskEither.tryCatch(() async {
               await _prepareAdminBgService(activeProfile);
+              await _saveRequiredBypassApps(activeProfile);
               return unit;
             }, (err, st) => err is ConnectionFailure ? err : ConnectionFailure.unexpected(err, st)).flatMap(
-              (_) => singbox.start(
-                profilePathResolver.file(activeProfile.id).path,
-                activeProfile.name,
-                disableMemoryLimit,
-              ),
+              (_) => singbox
+                  .start(profilePathResolver.file(activeProfile.id).path, activeProfile.name, disableMemoryLimit)
+                  .map((value) {
+                    _requiredBypassAppsChanged = false;
+                    return value;
+                  }),
             ),
       );
 
@@ -331,11 +335,40 @@ class ConnectionRepositoryImpl with ExceptionHandler, InfraLogger implements Con
         loggy.info("service mode changed from ${_serviceMode(before)} to ${_serviceMode(after)}, reconnecting");
         return disconnect().flatMap((_) => connect(activeProfile, disableMemoryLimit));
       }
-      // hot reload when possible, restart otherwise
-      return singbox
-          .reload(profilePathResolver.file(activeProfile.id).path, activeProfile.name, disableMemoryLimit)
-          .mapLeft(UnexpectedConnectionFailure.new);
+      return TaskEither<ConnectionFailure, Unit>(() async {
+        try {
+          await _saveRequiredBypassApps(activeProfile);
+        } catch (error, stackTrace) {
+          return left(ConnectionFailure.unexpected(error, stackTrace));
+        }
+        final path = profilePathResolver.file(activeProfile.id).path;
+        // A hot reload may retain the Android TUN and its old UID rules.
+        final result =
+            await (_requiredBypassAppsChanged
+                    ? singbox.restart(path, activeProfile.name, disableMemoryLimit)
+                    : singbox.reload(path, activeProfile.name, disableMemoryLimit))
+                .mapLeft(UnexpectedConnectionFailure.new)
+                .run();
+        if (result.isRight()) _requiredBypassAppsChanged = false;
+        return result;
+      });
     });
+  }
+
+  // Android reads this when it establishes the TUN, including on native widget starts.
+  static const _requiredBypassAppsKey = 'required_bypass_apps';
+  bool _requiredBypassAppsChanged = false;
+
+  Future<void> _saveRequiredBypassApps(ProfileEntity profile) async {
+    if (!Platform.isAndroid) return;
+    final preferences = ref.read(sharedPreferencesProvider).requireValue;
+    final packages = ProfileParser.requiredBypassApps(profile.populatedHeaders).toList()..sort();
+    final value = packages.join(';');
+    if ((preferences.getString(_requiredBypassAppsKey) ?? '') == value) return;
+    if (!await preferences.setString(_requiredBypassAppsKey, value)) {
+      throw StateError('Could not save required VPN exclusions');
+    }
+    _requiredBypassAppsChanged = true;
   }
 
   @visibleForTesting

@@ -10,6 +10,7 @@ import 'package:hiddify/core/widget/shimmer_skeleton.dart';
 import 'package:hiddify/features/app_based_routing/data/auto_selection_repository.dart';
 import 'package:hiddify/features/app_based_routing/model/per_app_proxy_mode.dart';
 import 'package:hiddify/features/app_based_routing/model/pkg_flag.dart';
+import 'package:hiddify/features/app_based_routing/onedash_profile_apps.dart';
 import 'package:hiddify/features/app_based_routing/overview/app_based_routing_notifier.dart';
 import 'package:hiddify/features/app_based_routing/overview/app_list_notifier.dart';
 import 'package:hiddify/features/app_based_routing/overview/auto_selection_notifier.dart';
@@ -187,6 +188,7 @@ class _AppBasedRoutingSection extends ConsumerWidget {
     final t = ref.watch(translationsProvider).requireValue;
     final appBasedRouting = t.pages.settings.routing.appBasedRouting;
     final mode = ref.watch(Preferences.perAppProxyModeInUse);
+    final requiredBypass = ref.watch(requiredBypassAppsProvider);
     final region = ref.watch(ConfigOptions.region);
     final service = ref.read(appBasedRoutingProvider.notifier);
     return AnimatedSize(
@@ -225,7 +227,12 @@ class _AppBasedRoutingSection extends ConsumerWidget {
               const Divider(height: 1, indent: 16, endIndent: 16),
               _AutoSelection(region: region),
             ],
-          ],
+          ] else if (requiredBypass.isNotEmpty)
+            ListTile(
+              title: Text(appBasedRouting.requiredBypass),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => context.goNamed('appList'),
+            ),
           const Divider(height: 3, thickness: 3),
         ],
       ),

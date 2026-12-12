@@ -55,6 +55,37 @@ void main() {
   const validSupportUrl = "https://example.com/support";
   const validIpinfoUrl = "https://example.com/ipapi/json";
 
+  group("mandatory Android bypass", () {
+    final encoded = base64Url.encode(
+      utf8.encode(jsonEncode(['app.example.one', 'app.example.one', 'app.example.two', 'bad;package', 42])),
+    );
+
+    test("reads required packages independently of the editable bypass header", () {
+      expectRemote(
+        parseRemoteWithHeaders({
+          requiredBypassAppsHeader: encoded,
+          'per-app-proxy': base64.encode(utf8.encode('["app.example.optional"]')),
+        }),
+        (profile) {
+          expect(ProfileParser.requiredBypassApps(profile.populatedHeaders), {'app.example.one', 'app.example.two'});
+          expect(decodeOverride(headers: profile.populatedHeaders), isNot(contains(requiredBypassAppsHeader)));
+        },
+      );
+    });
+
+    test("accepts a content header and clears the list when the header is removed", () {
+      final headers = ProfileParser.populateHeaders(content: '//$requiredBypassAppsHeader: $encoded');
+      expect(ProfileParser.requiredBypassApps(headers.getOrElse((_) => {})), {'app.example.one', 'app.example.two'});
+      expectRemote(parseRemoteWithHeaders({}), (profile) {
+        expect(ProfileParser.requiredBypassApps(profile.populatedHeaders), isEmpty);
+      });
+    });
+
+    test("ignores an invalid header", () {
+      expect(ProfileParser.requiredBypassApps({requiredBypassAppsHeader: '%%%'}), isEmpty);
+    });
+  });
+
   group("parse", () {
     test("Should use filename in url with no headers and fragment", () {
       final profile = ProfileParser.parse(

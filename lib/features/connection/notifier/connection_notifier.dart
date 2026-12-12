@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:advanced_in_app_review/advanced_in_app_review.dart';
+import 'package:flutter/foundation.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:hiddify/core/haptic/haptic_service.dart';
 import 'package:hiddify/core/localization/translations.dart';
@@ -13,6 +14,7 @@ import 'package:hiddify/features/connection/model/connection_failure.dart';
 import 'package:hiddify/features/connection/model/connection_status.dart';
 import 'package:hiddify/features/connection/model/startup_connection.dart';
 import 'package:hiddify/features/profile/data/profile_data_providers.dart';
+import 'package:hiddify/features/profile/data/profile_parser.dart';
 import 'package:hiddify/features/profile/data/profile_path_resolver.dart';
 import 'package:hiddify/features/profile/data/profile_repository.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
@@ -103,7 +105,13 @@ class ConnectionNotifier extends _$ConnectionNotifier with AppLogger {
 
     ref.listen(activeProfileProvider.select((value) => value.asData?.value), (previous, next) async {
       if (previous == null) return;
-      final shouldReconnect = next == null || previous.id != next.id;
+      final bypassChanged =
+          Platform.isAndroid &&
+          !setEquals(
+            ProfileParser.requiredBypassApps(previous.populatedHeaders),
+            ProfileParser.requiredBypassApps(next?.populatedHeaders),
+          );
+      final shouldReconnect = next == null || previous.id != next.id || bypassChanged;
       if (shouldReconnect) {
         await reconnect(next);
       }

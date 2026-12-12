@@ -7,9 +7,14 @@ import 'package:hiddify/features/app_based_routing/data/selected_data_provider.d
 import 'package:hiddify/features/app_based_routing/model/per_app_proxy_backup.dart';
 import 'package:hiddify/features/app_based_routing/model/per_app_proxy_mode.dart';
 import 'package:hiddify/features/app_based_routing/model/pkg_flag.dart';
+import 'package:hiddify/features/profile/data/profile_parser.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+
+final requiredBypassAppsProvider = Provider<Set<String>>(
+  (ref) => ProfileParser.requiredBypassApps(ref.watch(activeProfileProvider).value?.populatedHeaders),
+);
 
 /// OneDash: the `per-app-proxy` value last applied, so a profile update applies a list only once.
 final _appliedPerAppProxy = PreferencesNotifier.create<String, String>("onedash_per_app_proxy_applied", "");

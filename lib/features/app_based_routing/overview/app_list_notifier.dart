@@ -15,6 +15,7 @@ import 'package:hiddify/features/app_based_routing/data/selected_data_provider.d
 import 'package:hiddify/features/app_based_routing/model/per_app_proxy_backup.dart';
 import 'package:hiddify/features/app_based_routing/model/per_app_proxy_mode.dart';
 import 'package:hiddify/features/app_based_routing/model/pkg_flag.dart';
+import 'package:hiddify/features/app_based_routing/onedash_profile_apps.dart';
 import 'package:hiddify/features/app_based_routing/overview/auto_selection_notifier.dart';
 import 'package:hiddify/features/crash_report/data/telegram_report_link.dart';
 import 'package:hiddify/features/profile/add/phone_import/phone_import_notifier.dart';
@@ -52,7 +53,8 @@ class AppList extends _$AppList with AppLogger {
   }
 
   Future<void> updatePkg(String pkg) async {
-    loggy.info('Updationg $pkg status');
+    if (mode == null || ref.read(requiredBypassAppsProvider).contains(pkg)) return;
+    loggy.info('Updating $pkg status');
     await ref.read(appProxyDataSourceProvider).updatePkg(pkg: pkg, mode: mode!);
   }
 

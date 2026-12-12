@@ -9,6 +9,7 @@ import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
 import 'package:hiddify/features/app_based_routing/data/selected_data_provider.dart';
 import 'package:hiddify/features/app_based_routing/model/app_package_info.dart';
 import 'package:hiddify/features/app_based_routing/model/pkg_flag.dart';
+import 'package:hiddify/features/app_based_routing/onedash_profile_apps.dart';
 import 'package:hiddify/features/app_based_routing/overview/app_list_notifier.dart';
 import 'package:hiddify/utils/utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -48,6 +49,7 @@ class AppListPage extends HookConsumerWidget with PresLogger {
 
     final mode = ref.watch(Preferences.perAppProxyModeInUse);
     final selectedApps = ref.watch(appListProvider(mode));
+    final requiredBypass = ref.watch(requiredBypassAppsProvider);
 
     final hideSystemApps = useState(false);
     final isSearching = useState(false);
@@ -67,11 +69,13 @@ class AppListPage extends HookConsumerWidget with PresLogger {
             asyncFilteredApps.connectionState == ConnectionState.done)) {
           return const AsyncValue.loading();
         }
-        final appsList = asyncFilteredApps.requireData.toList();
+        final appsList = asyncFilteredApps.requireData
+            .where((app) => mode != null || requiredBypass.contains(app.packageName))
+            .toList();
         if (searchQuery.value.isBlank) {
           appsList.sort((a, b) {
-            final priorityA = _getPriority(a, selectedApps.requireValue);
-            final priorityB = _getPriority(b, selectedApps.requireValue);
+            final priorityA = requiredBypass.contains(a.packageName) ? 0 : _getPriority(a, selectedApps.requireValue);
+            final priorityB = requiredBypass.contains(b.packageName) ? 0 : _getPriority(b, selectedApps.requireValue);
             return priorityA.compareTo(priorityB);
           });
           return AsyncValue.data(appsList);
@@ -88,6 +92,8 @@ class AppListPage extends HookConsumerWidget with PresLogger {
         selectedApps.hasValue,
         searchQuery.value,
         sortListener.value,
+        mode,
+        requiredBypass,
       ],
     );
 
@@ -243,67 +249,68 @@ class AppListPage extends HookConsumerWidget with PresLogger {
                   onPressed: () => isSearching.value = true,
                   tooltip: localizations.searchFieldLabel,
                 ),
-                MenuAnchor(
-                  menuChildren: <Widget>[
-                    SubmenuButton(
-                      menuChildren: <Widget>[
-                        MenuItemButton(
-                          child: Text(t.pages.settings.routing.appBasedRouting.options.import.clipboard),
-                          onPressed: () async => await ref
-                              .read(dialogNotifierProvider.notifier)
-                              .showConfirmation(
-                                title: t.common.msg.import.confirm,
-                                message: t.dialogs.confirmation.appList.import.msg,
-                              )
-                              .then((shouldImport) async {
-                                if (shouldImport) await ref.read(appListProvider(mode).notifier).importClipboard();
-                              }),
-                        ),
-                        MenuItemButton(
-                          child: Text(t.pages.settings.routing.appBasedRouting.options.import.file),
-                          onPressed: () async => await ref
-                              .read(dialogNotifierProvider.notifier)
-                              .showConfirmation(
-                                title: t.pages.settings.routing.appBasedRouting.options.import.file,
-                                message: t.pages.settings.routing.appBasedRouting.options.import.msg,
-                              )
-                              .then((shouldImport) async {
-                                if (shouldImport) await ref.read(appListProvider(mode).notifier).importFile();
-                              }),
-                        ),
-                      ],
-                      child: Text(t.common.import),
+                if (mode != null)
+                  MenuAnchor(
+                    menuChildren: <Widget>[
+                      SubmenuButton(
+                        menuChildren: <Widget>[
+                          MenuItemButton(
+                            child: Text(t.pages.settings.routing.appBasedRouting.options.import.clipboard),
+                            onPressed: () async => await ref
+                                .read(dialogNotifierProvider.notifier)
+                                .showConfirmation(
+                                  title: t.common.msg.import.confirm,
+                                  message: t.dialogs.confirmation.appList.import.msg,
+                                )
+                                .then((shouldImport) async {
+                                  if (shouldImport) await ref.read(appListProvider(mode).notifier).importClipboard();
+                                }),
+                          ),
+                          MenuItemButton(
+                            child: Text(t.pages.settings.routing.appBasedRouting.options.import.file),
+                            onPressed: () async => await ref
+                                .read(dialogNotifierProvider.notifier)
+                                .showConfirmation(
+                                  title: t.pages.settings.routing.appBasedRouting.options.import.file,
+                                  message: t.pages.settings.routing.appBasedRouting.options.import.msg,
+                                )
+                                .then((shouldImport) async {
+                                  if (shouldImport) await ref.read(appListProvider(mode).notifier).importFile();
+                                }),
+                          ),
+                        ],
+                        child: Text(t.common.import),
+                      ),
+                      SubmenuButton(
+                        menuChildren: <Widget>[
+                          MenuItemButton(
+                            child: Text(t.pages.settings.routing.appBasedRouting.options.export.clipboard),
+                            onPressed: () async => await ref.read(appListProvider(mode).notifier).exportClipboard(),
+                          ),
+                          MenuItemButton(
+                            child: Text(t.pages.settings.routing.appBasedRouting.options.export.file),
+                            onPressed: () async => await ref.read(appListProvider(mode).notifier).exportFile(),
+                          ),
+                        ],
+                        child: Text(t.common.export),
+                      ),
+                      const PopupMenuDivider(),
+                      MenuItemButton(
+                        child: Text(t.pages.settings.routing.appBasedRouting.options.clearAllSelections),
+                        onPressed: () => ref.read(appListProvider(mode).notifier).clearAll(),
+                      ),
+                    ],
+                    builder: (context, controller, child) => IconButton(
+                      onPressed: () {
+                        if (controller.isOpen) {
+                          controller.close();
+                        } else {
+                          controller.open();
+                        }
+                      },
+                      icon: const Icon(Icons.more_vert_rounded),
                     ),
-                    SubmenuButton(
-                      menuChildren: <Widget>[
-                        MenuItemButton(
-                          child: Text(t.pages.settings.routing.appBasedRouting.options.export.clipboard),
-                          onPressed: () async => await ref.read(appListProvider(mode).notifier).exportClipboard(),
-                        ),
-                        MenuItemButton(
-                          child: Text(t.pages.settings.routing.appBasedRouting.options.export.file),
-                          onPressed: () async => await ref.read(appListProvider(mode).notifier).exportFile(),
-                        ),
-                      ],
-                      child: Text(t.common.export),
-                    ),
-                    const PopupMenuDivider(),
-                    MenuItemButton(
-                      child: Text(t.pages.settings.routing.appBasedRouting.options.clearAllSelections),
-                      onPressed: () => ref.read(appListProvider(mode).notifier).clearAll(),
-                    ),
-                  ],
-                  builder: (context, controller, child) => IconButton(
-                    onPressed: () {
-                      if (controller.isOpen) {
-                        controller.close();
-                      } else {
-                        controller.open();
-                      }
-                    },
-                    icon: const Icon(Icons.more_vert_rounded),
                   ),
-                ),
               ],
               bottom: chips,
             ),
@@ -321,11 +328,12 @@ class AppListPage extends HookConsumerWidget with PresLogger {
           itemBuilder: (context, index) {
             final package = packages[index];
             final flag = selectedApps.requireValue[package.packageName];
+            final required = requiredBypass.contains(package.packageName);
             return CheckboxListTile.adaptive(
               title: Row(
                 children: [
                   Flexible(child: Text(package.name, maxLines: 1, overflow: TextOverflow.ellipsis)),
-                  if (flag != null && PkgFlag.autoSelection.check(flag)) ...[
+                  if (!required && flag != null && PkgFlag.autoSelection.check(flag)) ...[
                     const Gap(6),
                     Text(
                       t.pages.settings.routing.appBasedRouting.autoTag,
@@ -335,14 +343,16 @@ class AppListPage extends HookConsumerWidget with PresLogger {
                 ],
               ),
               subtitle: Text(
-                package.packageName,
-                style: Theme.of(context).textTheme.bodySmall,
-                maxLines: 1,
+                required ? '${appBasedRouting.requiredBypass} · ${package.packageName}' : package.packageName,
+                style: theme.textTheme.bodySmall,
+                maxLines: required ? 2 : 1,
                 overflow: TextOverflow.ellipsis,
               ),
-              value: flag == null ? false : PkgFlag.checkboxValue(flag),
-              tristate: true,
-              onChanged: (_) => ref.read(appListProvider(mode).notifier).updatePkg(package.packageName),
+              value: required || flag == null ? required : PkgFlag.checkboxValue(flag),
+              tristate: !required,
+              onChanged: required || mode == null
+                  ? null
+                  : (_) => ref.read(appListProvider(mode).notifier).updatePkg(package.packageName),
               secondary: package.icon == null
                   ? null
                   : Image.memory(package.icon!, width: 48, height: 48, cacheWidth: 48, cacheHeight: 48),

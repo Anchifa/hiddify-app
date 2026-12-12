@@ -34,6 +34,10 @@ object Settings {
             preferences.getString(SettingsKey.PER_APP_PROXY_MODE, PerAppProxyMode.OFF) != PerAppProxyMode.OFF
         )
 
+    val requiredBypassApps: Set<String>
+        get() = preferences.getString(SettingsKey.REQUIRED_BYPASS_APPS, "").orEmpty()
+            .split(';').filter(String::isNotEmpty).toSet()
+
     val perAppProxyList: List<String>
         get() {
             val stringValue = if (perAppProxyMode == PerAppProxyMode.INCLUDE) {

@@ -101,15 +101,25 @@ class VPNService : VpnService(), PlatformInterfaceWrapper {
 
     var systemProxyAvailable = false
     var systemProxyEnabled = false
-    fun addIncludePackage(builder: Builder, packageName: String) {
-        if (packageName == this.packageName) { 
-            Log.d("VpnService","Cannot include myself: $packageName")
-            return
-        }
-        try {     
-            Log.d("VpnService","Including $packageName")
+    private fun addIncludePackage(builder: Builder, packageName: String): Boolean {
+        if (packageName == this.packageName) return false
+        return try {
             builder.addAllowedApplication(packageName)
-        } catch (e: NameNotFoundException) {
+            true
+        } catch (_: NameNotFoundException) {
+            false
+        }
+    }
+
+    private fun applyAppAllowlist(builder: Builder, apps: Iterable<String>, requiredBypass: Set<String>) {
+        var hasAllowedApp = false
+        for (app in apps) {
+            if (app !in requiredBypass && addIncludePackage(builder, app)) hasAllowedApp = true
+        }
+        if (!hasAllowedApp && requiredBypass.isNotEmpty()) {
+            // Android treats an empty allowlist as "all apps". Allow only this service's package
+            // in that case. Its outbound VPN sockets are protected by the service.
+            builder.addAllowedApplication(packageName)
         }
     }
 
@@ -212,37 +222,32 @@ class VPNService : VpnService(), PlatformInterfaceWrapper {
                 }
             }
 
+            val requiredBypass = Settings.requiredBypassApps
             if (Settings.perAppProxyEnabled) {
                 val appList = Settings.perAppProxyList
                 if (Settings.perAppProxyMode == PerAppProxyMode.INCLUDE) {
-                    appList.forEach {
-                        addIncludePackage(builder,it)
-                    }
-//                    addIncludePackage(builder,packageName)
+                    applyAppAllowlist(builder, appList, requiredBypass)
                 } else {
-                    appList.forEach {
-                        addExcludePackage(builder,it)
+                    (appList.toSet() + requiredBypass + packageName).forEach {
+                        addExcludePackage(builder, it)
                     }
-                    addExcludePackage(builder,packageName)
                 }
             } else {
                 val includePackage = options.includePackage
                 if (includePackage.hasNext()) {
-                    while (includePackage.hasNext()) {
-                        addIncludePackage(builder,includePackage.next())
+                    val apps = buildList {
+                        while (includePackage.hasNext()) add(includePackage.next())
                     }
-                    //                    addIncludePackage(builder,packageName)
-                }else {
+                    applyAppAllowlist(builder, apps, requiredBypass)
+                } else {
                     val excludePackage = options.excludePackage
-                    if (excludePackage.hasNext()) {
-                        while (excludePackage.hasNext()) {
-                            addExcludePackage(builder, excludePackage.next())
-                        }
+                    val apps = buildSet {
+                        while (excludePackage.hasNext()) add(excludePackage.next())
+                        addAll(requiredBypass)
+                        add(packageName)
                     }
-
-                    addExcludePackage(builder, packageName)
+                    apps.forEach { addExcludePackage(builder, it) }
                 }
-                
             }
         }
 
