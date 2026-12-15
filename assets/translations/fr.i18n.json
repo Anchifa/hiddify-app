@@ -1280,7 +1280,7 @@
     "tapToConnect": "Appuyez pour vous connecter",
     "connect": "Connecter",
     "connecting": "Connexion en cours…",
-    "waiting": "À la recherche de la liberté…",
+    "waiting": "En attente de connexion…",
     "noAvailableProxies": "Échec de la connexion",
     "hotReloading": "Application des modifications…",
     "connected": "Connecté",

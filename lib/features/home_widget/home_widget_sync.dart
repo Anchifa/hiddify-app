@@ -7,7 +7,7 @@ import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/utils/ip_utils.dart';
 import 'package:hiddify/features/chain/model/chain_enum.dart';
 import 'package:hiddify/features/connection/model/connection_status.dart';
-import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
+import 'package:hiddify/features/connection/model/route_check.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
 import 'package:hiddify/features/proxy/active/active_proxy_notifier.dart';
@@ -25,7 +25,7 @@ import 'package:intl/intl.dart' show Bidi;
 final homeWidgetSnapshotProvider = Provider<String?>((ref) {
   final t = ref.watch(translationsProvider).value;
   if (t == null) return null;
-  final status = ref.watch(connectionNotifierProvider).value ?? const ConnectionStatus.disconnected();
+  final status = ref.watch(displayedConnectionProvider).value ?? const ConnectionStatus.disconnected();
   final running = status.isRunning;
 
   // Each watch picks only what the widgets show: the core sends its proxy list many times a
@@ -62,11 +62,8 @@ final homeWidgetSnapshotProvider = Provider<String?>((ref) {
   final hop = running && !chain.isOff()
       ? ref.watch(
           activeProxyCardProvider.select(
-            (card) => (
-              status: card?.hopStatus,
-              ip: card?.hop?.ipinfo.ip ?? '',
-              country: card?.hop?.ipinfo.countryCode ?? '',
-            ),
+            (card) =>
+                (status: card?.hopStatus, ip: card?.hop?.ipinfo.ip ?? '', country: card?.hop?.ipinfo.countryCode ?? ''),
           ),
         )
       : null;
@@ -86,7 +83,9 @@ final homeWidgetSnapshotProvider = Provider<String?>((ref) {
 
   return jsonEncode({
     'status': code,
-    'statusText': status.present(t),
+    'statusText': ref.watch(routeResultProvider) == RouteResult.unconfirmed
+        ? t.connection.unconfirmed
+        : status.present(t),
     if (running) 'ping': delay,
     if (profile != null) 'profile': profile.name,
     if (proxy != null) ...{
@@ -106,7 +105,8 @@ final homeWidgetSnapshotProvider = Provider<String?>((ref) {
       'chain': chain.isUnblocker() ? 'unblocker' : 'extra',
       // as the hop's row on the app's proxy card: its flag, its IP half hidden, and its name
       'chainName': (chain.isUnblocker() ? ChainType.unblocker : ChainType.extraSecurity).present(t),
-      'chainText': '${(chain.isUnblocker() ? ChainType.unblocker : ChainType.extraSecurity).present(t)} · ${hopMode.present(t)}',
+      'chainText':
+          '${(chain.isUnblocker() ? ChainType.unblocker : ChainType.extraSecurity).present(t)} · ${hopMode.present(t)}',
       if (hop != null && hop.ip.isNotEmpty) 'chainIp': obscureIp(hop.ip),
       if (_flagOf(hop?.country ?? '', '') case final flag?) 'chainFlag': flag,
       'chainState': switch (hopStatus) {

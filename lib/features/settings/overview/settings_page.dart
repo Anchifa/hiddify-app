@@ -65,6 +65,11 @@ class SettingsPage extends HookConsumerWidget {
         actions: [
           MenuAnchor(
             menuChildren: <Widget>[
+              MenuItemButton(
+                leadingIcon: const Icon(Icons.badge_rounded),
+                onPressed: () => context.goNamed('subscriptionOptions'),
+                child: Text(t.pages.settings.subscription.title),
+              ),
               SubmenuButton(
                 menuChildren: <Widget>[
                   MenuItemButton(
@@ -150,12 +155,6 @@ class SettingsPage extends HookConsumerWidget {
             title: t.pages.settings.general.title,
             icon: Icons.layers_rounded,
             namedLocation: context.namedLocation('general'),
-          ),
-          SettingsSection(
-            title: t.pages.settings.subscription.title,
-            icon: Icons.badge_rounded,
-            subtitle: Text(t.pages.settings.subscription.subtitle),
-            namedLocation: context.namedLocation('subscriptionOptions'),
           ),
           const ChainSection(),
           const KillSwitchSection(),

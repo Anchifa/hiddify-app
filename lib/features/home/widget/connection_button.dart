@@ -17,6 +17,7 @@ import 'package:hiddify/features/chain/model/chain_enum.dart';
 import 'package:hiddify/features/chain/overview/chain_mode_icon.dart';
 import 'package:hiddify/features/connection/model/connection_failure.dart';
 import 'package:hiddify/features/connection/model/connection_status.dart';
+import 'package:hiddify/features/connection/model/route_check.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/home/widget/eclipse_button_painter.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
@@ -32,8 +33,7 @@ import 'package:material_ui/material_ui.dart';
 /// What the button shows, one value per look.
 enum _Look { loading, disconnected, connecting, waiting, noProxies, connected, hotReloading, disconnecting, failed }
 
-/// One look per status the core reports. The core decides when the tunnel is waiting for a ping
-/// and when it is connected; the button only shows it.
+/// Map the displayed connection status to the button appearance.
 ///
 /// The status reloads after every core start; until the new stream answers,
 /// the last status holds. A failed start comes back as disconnected with the
@@ -60,7 +60,8 @@ class ConnectionButton extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(translationsProvider).requireValue;
     final status = ref.watch(connectionNotifierProvider);
-    final look = _held(_lookOf(status));
+    final look = _held(_lookOf(ref.watch(displayedConnectionProvider)));
+    final unconfirmed = ref.watch(routeResultProvider) == RouteResult.unconfirmed;
 
     // What a tap does follows the core alone, and the core can be stopped whatever it is doing: a
     // tunnel that is up, a start in progress, and a hot reload all turn off at once, and the core
@@ -119,7 +120,7 @@ class ConnectionButton extends HookConsumerWidget {
         _Look.disconnected => t.connection.tapToConnect,
         _Look.connecting => t.connection.connecting,
         _Look.waiting => t.connection.waiting,
-        _Look.noProxies => t.connection.noAvailableProxies,
+        _Look.noProxies => unconfirmed ? t.connection.unconfirmed : t.connection.noAvailableProxies,
         // connected says the traffic gets through; when it does not, say what stops it
         _Look.connected when degraded =>
           health!.pick == HealthState.failed ? h.pickDead : h.hopFailed(chain: chainName),

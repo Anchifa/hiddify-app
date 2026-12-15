@@ -1307,7 +1307,7 @@
     "tapToConnect": "點擊連線",
     "connect": "連線",
     "connecting": "連線中…",
-    "waiting": "正在尋找自由…",
+    "waiting": "正在等待連線…",
     "noAvailableProxies": "連線失敗",
     "hotReloading": "套用變更中…",
     "connected": "已連線",

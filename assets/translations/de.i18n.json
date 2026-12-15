@@ -1280,7 +1280,7 @@
     "tapToConnect": "Zum Verbinden tippen",
     "connect": "Verbinden",
     "connecting": "Verbindung wird hergestellt …",
-    "waiting": "Suche nach Freiheit …",
+    "waiting": "Verbindung wird erwartet …",
     "noAvailableProxies": "Verbindung fehlgeschlagen",
     "hotReloading": "Änderungen werden angewendet …",
     "connected": "Verbunden",

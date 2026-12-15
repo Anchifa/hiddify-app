@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:fpdart/fpdart.dart' show unit;
 import 'package:hiddify/core/haptic/haptic_service.dart';
 import 'package:hiddify/core/localization/translations.dart';
@@ -7,6 +8,8 @@ import 'package:hiddify/core/model/constants.dart';
 import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/core/preferences/general_preferences.dart';
 import 'package:hiddify/core/utils/throttler.dart';
+import 'package:hiddify/features/connection/model/connection_status.dart';
+import 'package:hiddify/features/connection/model/route_check.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/proxy/data/proxy_data_providers.dart';
 import 'package:hiddify/features/proxy/data/proxy_repository.dart';
@@ -17,8 +20,8 @@ import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/hiddifycore/init_signal.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
-
 import 'package:hiddify/utils/utils.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:meta/meta.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:rxdart/rxdart.dart';
@@ -236,11 +239,54 @@ class ActiveProxyCard extends _$ActiveProxyCard {
   }
 }
 
+// Listen only while the native core is waiting. Disposing this check also
+// drops any outstanding result from a previous connection or gRPC channel.
+final _routeCheckProvider = StreamProvider.autoDispose<RouteResult>((ref) {
+  if (!ref.watch(connectionNotifierProvider.select((s) => s.asData?.value is Waiting))) {
+    return Stream.value(RouteResult.checking);
+  }
+  ref.watch(coreRestartSignalProvider);
+  final results = StreamController<RouteResult>();
+  final check = RouteCheck((tag) {
+    unawaited(
+      ref.read(proxyRepositoryProvider).urlTestProxies([tag]).run().then((outcome) {
+        outcome.match((error) => debugPrint('Active route test could not start: ${error.runtimeType}'), (_) {});
+      }),
+    );
+  }, results.add);
+  ref.onDispose(() {
+    check.dispose();
+    unawaited(results.close());
+  });
+  ref.listen(mainOutboundsNotifierProvider, (_, next) {
+    final list = next.asData?.value;
+    if (list != null) check.update(selectedServer(list));
+  }, fireImmediately: true);
+  return results.stream;
+});
+
+final routeResultProvider = Provider.autoDispose<RouteResult?>((ref) {
+  final result = ref.watch(_routeCheckProvider);
+  if (ref.watch(connectionNotifierProvider).asData?.value is! Waiting) return null;
+  return result.hasError ? RouteResult.unconfirmed : result.asData?.value ?? RouteResult.checking;
+});
+
+final displayedConnectionProvider = Provider.autoDispose<AsyncValue<ConnectionStatus>>((ref) {
+  final status = ref.watch(connectionNotifierProvider);
+  final result = ref.watch(routeResultProvider);
+  if (status.asData?.value is! Waiting) return status;
+  return switch (result) {
+    RouteResult.working => const AsyncData<ConnectionStatus>(Connected()),
+    RouteResult.failed || RouteResult.unconfirmed => const AsyncData<ConnectionStatus>(NoAvailableProxies()),
+    _ => status,
+  };
+});
+
 /// Each step of the path the traffic takes; null while the core is not running or has not sent
 /// its list yet.
 @Riverpod(keepAlive: true)
 ConnectionHealth? connectionHealth(Ref ref) {
-  final status = ref.watch(connectionNotifierProvider).value;
+  final status = ref.watch(displayedConnectionProvider).value;
   if (status == null || !status.isRunning) return null;
   final list = ref.watch(mainOutboundsNotifierProvider).value;
   if (list == null) return null;

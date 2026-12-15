@@ -1280,7 +1280,7 @@
     "tapToConnect": "Bağlanmak için dokunun",
     "connect": "Bağlan",
     "connecting": "Bağlanıyor…",
-    "waiting": "Özgürlük aranıyor…",
+    "waiting": "Bağlantı bekleniyor…",
     "noAvailableProxies": "Bağlantı başarısız",
     "hotReloading": "Değişiklikler uygulanıyor…",
     "connected": "Bağlı",
