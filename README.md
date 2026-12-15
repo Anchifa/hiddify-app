@@ -1,14 +1,27 @@
-> **Trail** (formerly OneDash) is a fork of [Hiddify](https://github.com/hiddify/hiddify-app) for a small private VPN, under the same [license](LICENSE.md). Fork changes:
-> - a subscription can send route rules (`route-rule` header: base64 of a RouteRule in proto3 JSON), put before the user's own rules;
-> - a subscription can send apps that bypass the tunnel on Android (`per-app-proxy` header: base64 of a JSON list of package names), added to App-based routing in Exclude mode;
-> - own Android id `app.onedash.client` and name, so it installs beside Hiddify; updates from this fork's releases;
-> - Windows installer with its own ID and a `OneDash` install folder for upgrades from older versions;
-> - Android APKs and the Windows installer are built by `.github/workflows/onedash.yml`.
->
-> To offer a pilot through in-app updates, run **Trail Android and Windows** from the pilot branch with
-> `publish` and `prerelease` enabled. Testers enable **Beta updates** and select **Check for updates** in
-> **About**. Give each pilot that testers should install a higher major, minor or patch version than
-> the one they have. The updater does not use build numbers to decide whether to offer an update.
+# Trail for Android and Windows
+
+Trail (formerly OneDash) is a fork of [Hiddify](https://github.com/hiddify/hiddify-app), a VPN client developed by the Hiddify team and contributors. Trail 6.0.1 is based on [Hiddify 6.0.0](https://github.com/hiddify/hiddify-app/tree/v6.0.0) and uses the same [Hiddify Extended GNU GPL v3](https://github.com/hiddify/hiddify-app/blob/v6.0.0/LICENSE.md). The [license included with Trail](LICENSE.md) contains the additional conditions for forks.
+
+[Download Trail](https://github.com/Anchifa/hiddify-app/releases/latest) · [Trail source code](https://github.com/Anchifa/hiddify-app) · [Release history](https://github.com/Anchifa/hiddify-app/releases)
+
+## Changes in this fork
+
+- **Connection status.** While the core reports `WAITING`, Trail follows the selected server through nested groups such as `fallback`. The home button and widget use a fresh URL test for that server. After 15 seconds without a result, they show that the connection is unverified.
+- **Subscription routing.** The `route-rule` header supplies a base64-encoded RouteRule in proto3 JSON. Trail applies it before the user's own rules.
+- **Android app exclusions.** The `per-app-proxy` header adds editable exclusions. The `per-app-proxy-required` header enforces exclusions for the active subscription even when app-based routing is off. Both contain base64-encoded JSON arrays of package names.
+- **Updates.** Trail checks this fork's GitHub releases. A subscription can use `min-app-version` to prompt for an available update early. Users can defer it. Android supports connecting when notification permission is denied and explains how to allow APK installation.
+- **Version reporting.** When a reporting endpoint is configured and the subscription supplies a `version-report-key`, Trail reports a random installation ID, app version, platform and observation time over HTTPS.
+- **Interface and installation.** Trail has its own branding and places Device information in the settings overflow menu. Android keeps `app.onedash.client` for upgrades. Windows uses a separate installer ID from Hiddify, defaults to a `Trail` folder for new installs and reuses the existing directory on upgrades.
+
+## Building and publishing Trail
+
+The [Trail Android and Windows workflow](.github/workflows/onedash.yml) builds Android APKs and the Windows x64 installer. Run it with `publish=false` to build test artifacts without publishing a release. For a stable release, run it on `onedash` with `publish=true` and `prerelease=false`.
+
+For a public beta, enable both `publish` and `prerelease` on the pilot branch. Testers enable **Beta updates** and select **Check for updates** in **About**. Increment the major, minor or patch version for each in-app update. The updater ignores the build number when comparing versions.
+
+## Original Hiddify documentation
+
+The following documentation and download links describe the upstream Hiddify project.
 
 <div dir="ltr" align=center>
 
