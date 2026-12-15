@@ -75,6 +75,13 @@ jobs:
       TRAIL_VERSION_REPORT_URL: ${{ inputs.version-report-url || vars.TRAIL_VERSION_REPORT_URL }}
     steps:
       - uses: actions/checkout@v6
+      - name: Ensure unzip is available for the Flutter SDK
+        shell: bash
+        run: |
+          if ! command -v unzip >/dev/null; then
+            choco install unzip --yes --no-progress
+            command -v unzip
+          fi
       - uses: ./.github/actions/setup-flutter
         with:
           platform: windows
