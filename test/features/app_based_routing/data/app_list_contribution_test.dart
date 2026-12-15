@@ -42,7 +42,7 @@ void main() {
     expect(c.fileName, 'hiddify-apps-ir-exclude.json');
     expect(
       c.caption(),
-      '#apps App list for auto selection: ir · exclude\n2 added · 1 removed\nHiddify 5.9.15 (50915) · android 16',
+      '#apps App list for auto selection: ir · exclude\n2 added · 1 removed\nTrail 5.9.15 (50915) · android 16',
     );
     expect(contribution(removed: []).caption().split('\n')[1], '2 added');
   });

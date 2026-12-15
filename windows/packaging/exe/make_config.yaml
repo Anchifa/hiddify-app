@@ -1,10 +1,10 @@
-# Keep the OneDash installer ID and directory for upgrades to Trail.
+# Keep the installer ID so upgrades reuse the previously selected directory.
 app_id: B7BA41AD-515C-4422-B37A-C95002C40BDD
 publisher_name: Trail
 publisher_url: https://github.com/Anchifa/hiddify-app
 display_name: Trail
 create_desktop_icon: true
-install_dir_name: "{autopf64}\\OneDash"
+install_dir_name: "{autopf64}\\Trail"
 setup_icon_file: windows\runner\resources\app_icon.ico
 # The first locale is the setup's language when Windows' UI language matches none.
 locales:

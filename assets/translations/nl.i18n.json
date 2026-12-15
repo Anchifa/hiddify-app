@@ -218,7 +218,7 @@
         "share": "Delen",
         "edit": "Bewerken",
         "shareTitle": "Proxy delen",
-        "configHint": "Alleen deze proxy, en elke proxy waarlangs hij verbindt. Hiddify importeert hem zoals elke configuratie.",
+        "configHint": "Alleen deze proxy, en elke proxy waarlangs hij verbindt. Trail importeert hem zoals elke configuratie.",
         "editTitle": "Bewerken als nieuw profiel",
         "editMsg": "“${name}” wordt gekopieerd naar een nieuw profiel dat je kunt bewerken. Het origineel blijft ongewijzigd, omdat een abonnement bij elke update zijn proxy’s vervangt.",
         "editConfirm": "Kopiëren en bewerken",
@@ -277,7 +277,7 @@
       "updateSubscriptions": "Abonnementen bijwerken",
       "share": {
         "title": "Profiel delen",
-        "scanHint": "Scan dit met Hiddify op een ander apparaat om dit profiel toe te voegen",
+        "scanHint": "Scan dit met Trail op een ander apparaat om dit profiel toe te voegen",
         "link": "Abonnementslink",
         "config": "Configuratie",
         "configHint": "De volledige JSON waarmee dit profiel draait, inclusief je instellingen",
@@ -982,7 +982,7 @@
         "someApps": "Browsers en de meeste apps",
         "switched": "Overgeschakeld naar systeemproxymodus. Je kunt dit wijzigen in Instellingen.",
         "waitingTitle": "Wachten op beheerdersrechten",
-        "waitingMsg": "Hiddify wacht tot je de VPN-modus toestaat.",
+        "waitingMsg": "Trail wacht tot je de VPN-modus toestaat.",
         "waitingWhere": "In het venster dat is geopend:",
         "waitingWindows": "Klik op “Ja”.",
         "waitingMac": "Voer je Mac-wachtwoord in en bevestig.",
@@ -999,22 +999,22 @@
         "helpProsTitle": "Voordelen",
         "helpConsTitle": "Let op",
         "helpVpn": {
-          "what": "Hiddify voegt een virtueel netwerk toe aan je computer, en het internetverkeer van elke app loopt er vanzelf doorheen: browsers, Telegram, games, updates en de rest. In elke app hoeft niets te worden ingesteld.",
+          "what": "Trail voegt een virtueel netwerk toe aan je computer, en het internetverkeer van elke app loopt er vanzelf doorheen: browsers, Telegram, games, updates en de rest. In elke app hoeft niets te worden ingesteld.",
           "pros": [
-            "Elke app loopt via Hiddify, zonder instellingen in elke app.",
+            "Elke app loopt via Trail, zonder instellingen in elke app.",
             "Apps die proxy-instellingen negeren, zoals Telegram en games, werken ook.",
-            "Het opzoeken van namen (DNS) loopt ook via Hiddify, dus sites die op die manier geblokkeerd zijn, gaan ook open."
+            "Het opzoeken van namen (DNS) loopt ook via Trail, dus sites die op die manier geblokkeerd zijn, gaan ook open."
           ],
           "cons": [
-            "De eerste keer vraagt je computer om beheerdersrechten, om de achtergrondservice van Hiddify te installeren. Daarna verbindt hij zonder te vragen.",
+            "De eerste keer vraagt je computer om beheerdersrechten, om de achtergrondservice van Trail te installeren. Daarna verbindt hij zonder te vragen.",
             "Schakel andere VPN-apps uit terwijl je dit gebruikt: twee tegelijk zitten elkaar in de weg."
           ]
         },
         "helpSystemProxy": {
-          "what": "Hiddify wijzigt de proxy-instelling van je computer. Apps die die instelling volgen, zoals webbrowsers, sturen hun verkeer via Hiddify. De rest verbindt direct, alsof Hiddify uit staat.",
+          "what": "Trail wijzigt de proxy-instelling van je computer. Apps die die instelling volgen, zoals webbrowsers, sturen hun verkeer via Trail. De rest verbindt direct, alsof Trail uit staat.",
           "pros": [
             "Geen beheerdersrechten nodig.",
-            "Snel in en uit te schakelen, en Hiddify zet de instelling terug als je de verbinding verbreekt.",
+            "Snel in en uit te schakelen, en Trail zet de instelling terug als je de verbinding verbreekt.",
             "Werkt naast andere netwerktools op je computer."
           ],
           "cons": [
@@ -1115,18 +1115,18 @@
       "scrubSecrets": "IP's, domeinen en sleutels verwijderen",
       "encryptingLogs": "Logs versleutelen",
       "notEncrypted": "Logs zijn niet versleuteld",
-      "title": "Hiddify is de vorige keer gecrasht",
+      "title": "Trail is de vorige keer gecrasht",
       "msg": "Stuur een rapport zodat we het oplossen. De logs gaan mee.",
       "sendHiddify": "Naar Hiddify sturen",
       "sendHiddifyMsg": "De app uploadt het rapport zelf",
       "sent": "Rapport verstuurd. Bedankt!",
       "sendFailed": "Het rapport kon niet worden verstuurd. Probeer het via e-mail of Telegram.",
-      "subject": "Hiddify-crashrapport",
+      "subject": "Trail-crashrapport",
       "problemTitle": "Een probleem melden",
       "problemMsg": "Vertel wat er misging. De logs gaan mee.",
       "description": "Wat is er gebeurd? (optioneel)",
       "descriptionHint": "Wat je deed, wat je verwachtte en wat je in plaats daarvan zag",
-      "problemSubject": "Hiddify-probleemrapport",
+      "problemSubject": "Trail-probleemrapport",
       "back": "Terug",
       "chooseHow": "Hoe wil je het versturen?",
       "steps": {
@@ -1161,7 +1161,7 @@
         "step1Msg": "Daarna gaan ze vanzelf uit",
         "step2": "Verbind opnieuw en laat het probleem gebeuren",
         "step2Msg": "Doe precies wat je deed toen het misging",
-        "step2Connected": "Hiddify verbindt zelf opnieuw om te gaan loggen. Doe nu wat eerder misging.",
+        "step2Connected": "Trail verbindt zelf opnieuw om te gaan loggen. Doe nu wat eerder misging.",
         "step3": "Kom hier terug en stuur je rapport",
         "step3Msg": "Open opnieuw ‘Probleem melden’ en beschrijf wat je zag",
         "privacy": "IP's, domeinen en sleutels worden verwijderd voordat er iets je apparaat verlaat. Na $minutes minuten wordt er weer normaal gelogd.",
@@ -1237,7 +1237,7 @@
         "Open de proxy-instellingen van de app",
         "Kies SOCKS5 of HTTP",
         "Vul de onderstaande waarden in · tik om te kopiëren",
-        "Houd Hiddify verbonden"
+        "Houd Trail verbonden"
       ],
       "hint": "Proxymodus · zo gebruik je hem",
       "setPassword": "Wachtwoord instellen",
@@ -1258,16 +1258,16 @@
     },
     "dbNewerThanApp": {
       "title": "Opgeslagen gegevens zijn van een nieuwere versie",
-      "msg": "Je profielen en instellingen zijn opgeslagen door een nieuwere versie van Hiddify, en deze oudere versie kan ze niet lezen. Installeer de nieuwste versie om ze te behouden, of verwijder ze om deze versie te gebruiken.",
+      "msg": "Je profielen en instellingen zijn opgeslagen door een nieuwere versie van Trail, en deze oudere versie kan ze niet lezen. Installeer de nieuwste versie om ze te behouden, of verwijder ze om deze versie te gebruiken.",
       "deleteData": "Gegevens wissen",
       "deleteConfirm": "De opgeslagen gegevens worden gewist. Je abonnementen en lokale profielen worden waar mogelijk opnieuw toegevoegd. Al het andere dat de nieuwere versie heeft opgeslagen, gaat verloren.",
       "downloadLatest": "Nieuwste versie downloaden"
     },
     "dbBroken": {
       "title": "Opgeslagen gegevens kunnen niet worden geopend",
-      "msg": "Hiddify kon de opgeslagen profielen niet openen. Wis de opgeslagen gegevens om opnieuw te beginnen: je abonnementen en lokale profielen worden waar mogelijk opnieuw toegevoegd, en je instellingen blijven behouden.",
+      "msg": "Trail kon de opgeslagen profielen niet openen. Wis de opgeslagen gegevens om opnieuw te beginnen: je abonnementen en lokale profielen worden waar mogelijk opnieuw toegevoegd, en je instellingen blijven behouden.",
       "wipeData": "Gegevens wissen",
-      "wipeConfirm": "De opgeslagen gegevens worden gewist en Hiddify begint opnieuw. Profielen die nog gelezen kunnen worden, worden opnieuw toegevoegd. De rest kan niet worden hersteld.",
+      "wipeConfirm": "De opgeslagen gegevens worden gewist en Trail begint opnieuw. Profielen die nog gelezen kunnen worden, worden opnieuw toegevoegd. De rest kan niet worden hersteld.",
       "copyError": "Fout kopiëren"
     },
     "telegramChannel": {

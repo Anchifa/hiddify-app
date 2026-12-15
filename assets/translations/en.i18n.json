@@ -230,7 +230,7 @@
         "share": "Share",
         "edit": "Edit",
         "shareTitle": "Share proxy",
-        "configHint": "This proxy alone, and any proxy it connects through. Hiddify imports it like any config.",
+        "configHint": "This proxy alone, and any proxy it connects through. Trail imports it like any config.",
         "editTitle": "Edit as a new profile",
         "editMsg": "“${name}” is copied to a new profile that you can edit. The original stays as it is, since a subscription replaces its proxies on every update.",
         "editConfirm": "Copy and edit",
@@ -250,7 +250,7 @@
       "serverUpgrade": {
         "badge": "Server needs an update",
         "title": "This server needs an update",
-        "realityClassicalKeyShare": "This REALITY server did not answer the handshake of current Hiddify versions, so Hiddify connects to it with an older, smaller handshake. That fallback is temporary and will be removed on ${date}: after that, the server stops working with Hiddify unless it is updated.",
+        "realityClassicalKeyShare": "This REALITY server did not answer the handshake of current Trail versions, so Trail connects to it with an older, smaller handshake. That fallback is temporary and will be removed on ${date}: after that, the server stops working with Trail unless it is updated.",
         "unknown": "This server relies on a compatibility mode ($id) that will be removed on ${date}.",
         "advice": "If you run this server, update its Xray core to the latest version (in 3x-ui, Marzban or your panel). If you don't, send this message to your provider.",
         "profile": "A server of this profile needs an update"
@@ -318,7 +318,7 @@
         "unlock": "Unlock with password",
         "unlockMsg": "Enter the decryption password the provider gave you to turn this profile into a normal one.",
         "unlocked": "The profile is now a normal profile",
-        "cannotOpen": "This build of Hiddify cannot open configs encrypted for the app. Use an official build.",
+        "cannotOpen": "This build of Trail cannot open configs encrypted for the app. Use an official build.",
         "notALinkOrConfig": "The encrypted content could not be opened: ${reason}",
         "persian": "Persian",
         "english": "English",
@@ -1218,7 +1218,7 @@
         "disconnectedMsg": "The test checks what sites can learn about you while you’re connected.",
         "waiting": "Waiting for the connection…",
         "localProxy": "One step before the test",
-        "localProxyMsg": "Android keeps Hiddify itself outside the VPN, so the test goes through Hiddify’s local proxy. Let it stay open while the VPN runs.",
+        "localProxyMsg": "Android keeps Trail itself outside the VPN, so the test goes through Trail’s local proxy. Let it stay open while the VPN runs.",
         "allowLocalProxy": "Open and test"
       },
       "route": {
@@ -1264,7 +1264,7 @@
         "leakTipProxy": "In proxy mode, apps that aren’t set to use the proxy look up names themselves. VPN mode sends the DNS of every app through the proxy.",
         "leakTipVpn": "Names are looked up outside the proxy. Set the remote DNS to a public server, such as 1.1.1.1.",
         "notAnswered": "Your DNS server isn’t the one answering",
-        "notAnsweredTip": "${server} didn’t answer through your proxy, so Hiddify asked a fallback DNS server. Your lookups still go through the proxy. Check the address, or pick another DNS server.",
+        "notAnsweredTip": "${server} didn’t answer through your proxy, so Trail asked a fallback DNS server. Your lookups still go through the proxy. Check the address, or pick another DNS server.",
         "yourServer": "Your DNS server",
         "answered": "Answers your lookups, through your proxy",
         "notAnsweredShort": "Didn’t answer: a fallback server did",
@@ -1348,7 +1348,7 @@
         "open": "Open in torrent app",
         "port": "Port ${port}",
         "unsureTip": "If ${org} is your internet provider, your torrent client goes around the proxy.",
-        "leakTip": "Your torrent client goes around the proxy. Use VPN mode, or set the client’s proxy to Hiddify’s local proxy.",
+        "leakTip": "Your torrent client goes around the proxy. Use VPN mode, or set the client’s proxy to Trail’s local proxy.",
         "noAnswer": "ipleak.net didn’t answer. Trying again…"
       },
       "services": {
@@ -1388,7 +1388,7 @@
         "title": "How it protects you",
         "vpn": "Runs in VPN mode with strict routes, so every app goes through the tunnel.",
         "region": "Sites of your region go through the proxy too, not around it.",
-        "drop": "While the VPN connects, and if it drops or Hiddify stops by itself, traffic is blocked instead of going out directly.",
+        "drop": "While the VPN connects, and if it drops or Trail stops by itself, traffic is blocked instead of going out directly.",
         "hold": "The connection stops only when you hold the connect button."
       },
       "options": "Options",
@@ -1406,12 +1406,12 @@
       "quick": "Show in quick settings",
       "quickSubtitle": "Always shown there while it's on.",
       "alwaysOn": "Always-on VPN",
-      "alwaysOnSubtitle": "Also turn on Block connections without VPN in Android's settings, so traffic stays blocked even when Hiddify isn't running.",
+      "alwaysOnSubtitle": "Also turn on Block connections without VPN in Android's settings, so traffic stays blocked even when Trail isn't running.",
       "leakTest": "Check for leaks",
       "leakTestSubtitle": "See what sites can learn about you",
       "warning": {
         "title": "Turn on the kill switch?",
-        "intro": "Hiddify will keep every byte inside the VPN. That also means:",
+        "intro": "Trail will keep every byte inside the VPN. That also means:",
         "noInternet": "If the VPN drops or can't connect, you have no internet until it connects again or you turn the kill switch off.",
         "vpnMode": "VPN mode is required and can't be changed while it's on.",
         "admin": "On this computer it runs with administrator rights, to keep a firewall rule in place.",
@@ -1424,7 +1424,7 @@
       "bySystemSubtitle": "Apple's VPN sends all traffic into the tunnel and blocks it while the tunnel is down. No firewall rule or administrator rights needed.",
       "releaseFailed": {
         "title": "The firewall is still on",
-        "msg": "Hiddify's VPN service didn't answer, so its firewall rule may still block your internet. Hiddify keeps trying as the service starts again. To remove it now, run as administrator: HiddifyCli admin_bgservice killswitch release",
+        "msg": "Trail's VPN service didn't answer, so its firewall rule may still block your internet. Trail keeps trying as the service starts again. To remove it now, run as administrator: HiddifyCli admin_bgservice killswitch release",
         "ok": "OK"
       }
     }
@@ -1536,7 +1536,7 @@
         "someApps": "Browsers and most apps",
         "switched": "Switched to system proxy mode. You can change it in Settings.",
         "waitingTitle": "Waiting for administrator permission",
-        "waitingMsg": "Hiddify is waiting for you to allow VPN mode.",
+        "waitingMsg": "Trail is waiting for you to allow VPN mode.",
         "waitingWhere": "In the window that opened:",
         "waitingWindows": "Click “Yes”.",
         "waitingMac": "Enter your Mac password and confirm.",
@@ -1553,22 +1553,22 @@
         "helpProsTitle": "Good points",
         "helpConsTitle": "Keep in mind",
         "helpVpn": {
-          "what": "Hiddify adds a virtual network to your computer, and every app's internet traffic goes through it on its own: browsers, Telegram, games, updates and the rest. Nothing has to be set up in each app.",
+          "what": "Trail adds a virtual network to your computer, and every app's internet traffic goes through it on its own: browsers, Telegram, games, updates and the rest. Nothing has to be set up in each app.",
           "pros": [
-            "Every app goes through Hiddify, with no settings in each app.",
+            "Every app goes through Trail, with no settings in each app.",
             "Apps that ignore proxy settings, such as Telegram and games, work too.",
-            "Name lookups (DNS) go through Hiddify as well, so sites blocked that way open too."
+            "Name lookups (DNS) go through Trail as well, so sites blocked that way open too."
           ],
           "cons": [
-            "The first time, your computer asks for administrator permission, to install Hiddify's background service. After that it connects without asking.",
+            "The first time, your computer asks for administrator permission, to install Trail's background service. After that it connects without asking.",
             "Turn off other VPN apps while you use it: two at once get in each other's way."
           ]
         },
         "helpSystemProxy": {
-          "what": "Hiddify changes your computer's proxy setting. Apps that follow that setting, such as web browsers, send their traffic through Hiddify; the rest connect directly, as if Hiddify were off.",
+          "what": "Trail changes your computer's proxy setting. Apps that follow that setting, such as web browsers, send their traffic through Trail; the rest connect directly, as if Trail were off.",
           "pros": [
             "No administrator permission needed.",
-            "Quick to turn on and off, and Hiddify puts the setting back when you disconnect.",
+            "Quick to turn on and off, and Trail puts the setting back when you disconnect.",
             "Works next to other network tools on your computer."
           ],
           "cons": [
@@ -1764,18 +1764,18 @@
       "scrubSecrets": "Removing IPs, domains and keys",
       "encryptingLogs": "Encrypting logs",
       "notEncrypted": "Logs are not encrypted",
-      "title": "Hiddify crashed last time",
+      "title": "Trail crashed last time",
       "msg": "Send a report so we can fix it. The logs come along.",
       "sendHiddify": "Send to Hiddify",
       "sendHiddifyMsg": "The app uploads the report itself",
       "sent": "Report sent. Thank you!",
       "sendFailed": "Could not send the report. Try email or Telegram instead.",
-      "subject": "Hiddify crash report",
+      "subject": "Trail crash report",
       "problemTitle": "Report a problem",
       "problemMsg": "Tell us what went wrong. The logs come along.",
       "description": "What happened? (optional)",
       "descriptionHint": "What you did, what you expected, what you saw instead",
-      "problemSubject": "Hiddify problem report",
+      "problemSubject": "Trail problem report",
       "back": "Back",
       "chooseHow": "How do you want to send it?",
       "steps": {
@@ -1810,7 +1810,7 @@
         "step1Msg": "It turns itself off after that",
         "step2": "Connect again and make the problem happen",
         "step2Msg": "Do exactly what you did when it went wrong",
-        "step2Connected": "Hiddify reconnects by itself to start logging. Now do what went wrong before.",
+        "step2Connected": "Trail reconnects by itself to start logging. Now do what went wrong before.",
         "step3": "Come back here and send your report",
         "step3Msg": "Report a problem again, then describe what you saw",
         "privacy": "IPs, domains and keys are removed before anything leaves your device. Logging returns to normal after $minutes minutes.",
@@ -1891,7 +1891,7 @@
         "Open the app's proxy settings",
         "Choose SOCKS5 or HTTP",
         "Enter the values below · tap to copy",
-        "Keep Hiddify connected"
+        "Keep Trail connected"
       ],
       "hint": "Proxy mode · how to use",
       "setPassword": "Set password",
@@ -1912,16 +1912,16 @@
     },
     "dbNewerThanApp": {
       "title": "Saved data is from a newer version",
-      "msg": "Your profiles and settings were saved by a newer version of Hiddify, and this older version cannot read them. Install the latest version to keep them, or delete them to use this version.",
+      "msg": "Your profiles and settings were saved by a newer version of Trail, and this older version cannot read them. Install the latest version to keep them, or delete them to use this version.",
       "deleteData": "Wipe data",
       "deleteConfirm": "The saved data is wiped. Your subscriptions and local profiles are added back where possible; anything else saved by the newer version is lost.",
       "downloadLatest": "Download latest version"
     },
     "dbBroken": {
       "title": "Saved data can't be opened",
-      "msg": "Hiddify couldn't open its saved profiles. Wipe the saved data to start again: your subscriptions and local profiles are added back where possible, and your settings are kept.",
+      "msg": "Trail couldn't open its saved profiles. Wipe the saved data to start again: your subscriptions and local profiles are added back where possible, and your settings are kept.",
       "wipeData": "Wipe data",
-      "wipeConfirm": "The saved data is wiped and Hiddify starts again. Profiles that can still be read are added back; the rest can't be recovered.",
+      "wipeConfirm": "The saved data is wiped and Trail starts again. Profiles that can still be read are added back; the rest can't be recovered.",
       "copyError": "Copy error"
     },
     "telegramChannel": {
@@ -1996,7 +1996,7 @@
         },
         "unreadable": {
           "title": "No server found in the subscription",
-          "why": "Hiddify could not read any server in what it received."
+          "why": "Trail could not read any server in what it received."
         },
         "tips": [
           "Get the link again from your VPN provider and copy it whole",

@@ -218,7 +218,7 @@
         "share": "Paýlaş",
         "edit": "Üýtget",
         "shareTitle": "Proksini paýlaş",
-        "configHint": "Diňe şu proksi we onuň arkaly baglanylýan proksiler. Hiddify muny islendik konfigurasiýa ýaly import edýär.",
+        "configHint": "Diňe şu proksi we onuň arkaly baglanylýan proksiler. Trail muny islendik konfigurasiýa ýaly import edýär.",
         "editTitle": "Täze profil hökmünde üýtget",
         "editMsg": "“${name}” üýtgedip boljak täze profile göçürilýär. Asyl nusga üýtgewsiz galýar, sebäbi abunalyk her täzelenende proksilerini çalyşýar.",
         "editConfirm": "Göçür we üýtget",
@@ -277,7 +277,7 @@
       "updateSubscriptions": "Abunalyklary täzele",
       "share": {
         "title": "Profili paýlaş",
-        "scanHint": "Bu profili goşmak üçin ony başga enjamda Hiddify bilen skanerläň",
+        "scanHint": "Bu profili goşmak üçin ony başga enjamda Trail bilen skanerläň",
         "link": "Abunalyk baglanyşygy",
         "config": "Konfigurasiýa",
         "configHint": "Bu profiliň işleýän doly JSON-y, sazlamalaryňyz bilen bilelikde",
@@ -982,7 +982,7 @@
         "someApps": "Brauzerler we köp programmalar",
         "switched": "Ulgam proksisi rejimine geçildi. Muny Sazlamalarda üýtgedip bilersiňiz.",
         "waitingTitle": "Administrator rugsadyna garaşylýar",
-        "waitingMsg": "Hiddify VPN rejimine rugsat bermegiňize garaşýar.",
+        "waitingMsg": "Trail VPN rejimine rugsat bermegiňize garaşýar.",
         "waitingWhere": "Açylan penjirede:",
         "waitingWindows": "“Hawa” düwmesine basyň.",
         "waitingMac": "Mac parolyňyzy giriziň we tassyklaň.",
@@ -999,22 +999,22 @@
         "helpProsTitle": "Artykmaçlyklary",
         "helpConsTitle": "Ýatda saklaň",
         "helpVpn": {
-          "what": "Hiddify kompýuteriňize wirtual ulgam goşýar, we her programmanyň internet trafigi özbaşdak şondan geçýär: brauzerler, Telegram, oýunlar, täzelenmeler we galanlary. Hiç bir programmada hiç zat sazlamaly däl.",
+          "what": "Trail kompýuteriňize wirtual ulgam goşýar, we her programmanyň internet trafigi özbaşdak şondan geçýär: brauzerler, Telegram, oýunlar, täzelenmeler we galanlary. Hiç bir programmada hiç zat sazlamaly däl.",
           "pros": [
-            "Her programma Hiddify arkaly geçýär, her programmada sazlama gerek däl.",
+            "Her programma Trail arkaly geçýär, her programmada sazlama gerek däl.",
             "Proksi sazlamalaryny äsgermeýän programmalar, mysal üçin Telegram we oýunlar hem işleýär.",
-            "At gözlegleri (DNS) hem Hiddify arkaly geçýär, şonuň üçin şeýle usul bilen petiklenen saýtlar hem açylýar."
+            "At gözlegleri (DNS) hem Trail arkaly geçýär, şonuň üçin şeýle usul bilen petiklenen saýtlar hem açylýar."
           ],
           "cons": [
-            "Ilkinji gezek kompýuteriňiz Hiddify-yň fon hyzmatyny gurmak üçin administrator rugsadyny soraýar. Ondan soň soramazdan baglanýar.",
+            "Ilkinji gezek kompýuteriňiz Trail-yň fon hyzmatyny gurmak üçin administrator rugsadyny soraýar. Ondan soň soramazdan baglanýar.",
             "Ulananyňyzda beýleki VPN programmalaryny öçüriň: ikisi bilelikde biri-birine päsgel berýär."
           ]
         },
         "helpSystemProxy": {
-          "what": "Hiddify kompýuteriňiziň proksi sazlamasyny üýtgedýär. Şol sazlamany yzarlaýan programmalar, mysal üçin web brauzerler, trafigini Hiddify arkaly iberýär; galanlary Hiddify öçük ýaly göni birigýär.",
+          "what": "Trail kompýuteriňiziň proksi sazlamasyny üýtgedýär. Şol sazlamany yzarlaýan programmalar, mysal üçin web brauzerler, trafigini Trail arkaly iberýär; galanlary Trail öçük ýaly göni birigýär.",
           "pros": [
             "Administrator rugsady gerek däl.",
-            "Açmak we öçürmek çalt, we baglanyşygy keseniňizde Hiddify sazlamany öňki ýagdaýyna gaýtarýar.",
+            "Açmak we öçürmek çalt, we baglanyşygy keseniňizde Trail sazlamany öňki ýagdaýyna gaýtarýar.",
             "Kompýuteriňizdäki beýleki ulgam gurallary bilen bilelikde işleýär."
           ],
           "cons": [
@@ -1115,18 +1115,18 @@
       "scrubSecrets": "IP, domenler we açarlar aýrylýar",
       "encryptingLogs": "Loglar şifrlenýär",
       "notEncrypted": "Loglar şifrlenmedik",
-      "title": "Hiddify soňky gezek çöküpdi",
+      "title": "Trail soňky gezek çöküpdi",
       "msg": "Düzetmegimiz üçin hasabat iberiň. Loglar hem goşulýar.",
       "sendHiddify": "Hiddify-a iber",
       "sendHiddifyMsg": "Programma hasabaty özi ýükleýär",
       "sent": "Hasabat iberildi. Sag boluň!",
       "sendFailed": "Hasabaty ibermek başartmady. Onuň ýerine e-poçta ýa-da Telegram synap görüň.",
-      "subject": "Hiddify döwülme hasabaty",
+      "subject": "Trail döwülme hasabaty",
       "problemTitle": "Meseläni habar ber",
       "problemMsg": "Näme ýalňyş gidenini aýdyň. Loglar hem goşulýar.",
       "description": "Näme boldy? (hökman däl)",
       "descriptionHint": "Näme etdiňiz, näme garaşdyňyz, onuň ýerine näme gördüňiz",
-      "problemSubject": "Hiddify mesele hasabaty",
+      "problemSubject": "Trail mesele hasabaty",
       "back": "Yza",
       "chooseHow": "Nädip ibermek isleýärsiňiz?",
       "steps": {
@@ -1161,7 +1161,7 @@
         "step1Msg": "Soňra özi öçýär",
         "step2": "Täzeden baglanyň we meseläni gaýtalaň",
         "step2Msg": "Ýalňyşlyk bolanda näme eden bolsaňyz, şony ediň",
-        "step2Connected": "Ýazgyny başlamak üçin Hiddify özi täzeden baglanýar. Indi öň ýalňyş giden hereketi gaýtalaň.",
+        "step2Connected": "Ýazgyny başlamak üçin Trail özi täzeden baglanýar. Indi öň ýalňyş giden hereketi gaýtalaň.",
         "step3": "Şu ýere gaýdyp geliň we hasabaty iberiň",
         "step3Msg": "“Mesele barada habar ber” bölümini ýene açyň we näme görendigiňizi ýazyň",
         "privacy": "Enjamyňyzdan bir zat çykmazdan öň IP, domenler we açarlar aýrylýar. $minutes minutdan soň loglar adaty ýagdaýa gaýdýar.",
@@ -1237,7 +1237,7 @@
         "Programmanyň proksi sazlamalaryny açyň",
         "SOCKS5 ýa-da HTTP saýlaň",
         "Aşakdaky bahalary giriziň · göçürmek üçin basyň",
-        "Hiddify-ny baglanyşykda saklaň"
+        "Trail-ny baglanyşykda saklaň"
       ],
       "hint": "Proksi rejimi · nädip ulanmaly",
       "setPassword": "Parol belle",
@@ -1258,16 +1258,16 @@
     },
     "dbNewerThanApp": {
       "title": "Saklanan maglumatlar has täze wersiýadan",
-      "msg": "Profilleriňiz we sazlamalaryňyz Hiddify-yň has täze wersiýasy tarapyndan saklanypdyr, bu köne wersiýa olary okap bilmeýär. Olary saklamak üçin iň soňky wersiýany guruň ýa-da bu wersiýany ulanmak üçin olary pozuň.",
+      "msg": "Profilleriňiz we sazlamalaryňyz Trail-yň has täze wersiýasy tarapyndan saklanypdyr, bu köne wersiýa olary okap bilmeýär. Olary saklamak üçin iň soňky wersiýany guruň ýa-da bu wersiýany ulanmak üçin olary pozuň.",
       "deleteData": "Maglumatlary arassala",
       "deleteConfirm": "Saklanan maglumatlar arassalanýar. Abunalyklaryňyz we ýerli profilleriňiz mümkin bolan ýerinde yzyna goşulýar; has täze wersiýa tarapyndan saklanan galan zatlaryň hemmesi ýitýär.",
       "downloadLatest": "Iň soňky wersiýany ýükle"
     },
     "dbBroken": {
       "title": "Saklanan maglumatlary açyp bolmaýar",
-      "msg": "Hiddify saklanan profillerini açyp bilmedi. Täzeden başlamak üçin saklanan maglumatlary arassalaň: abunalyklaryňyz we ýerli profilleriňiz mümkin bolan ýerinde yzyna goşulýar, sazlamalaryňyz saklanýar.",
+      "msg": "Trail saklanan profillerini açyp bilmedi. Täzeden başlamak üçin saklanan maglumatlary arassalaň: abunalyklaryňyz we ýerli profilleriňiz mümkin bolan ýerinde yzyna goşulýar, sazlamalaryňyz saklanýar.",
       "wipeData": "Maglumatlary arassala",
-      "wipeConfirm": "Saklanan maglumatlar arassalanýar we Hiddify täzeden başlaýar. Henizem okalyp bilinýän profiller yzyna goşulýar; galanlaryny dikeldip bolmaýar.",
+      "wipeConfirm": "Saklanan maglumatlar arassalanýar we Trail täzeden başlaýar. Henizem okalyp bilinýän profiller yzyna goşulýar; galanlaryny dikeldip bolmaýar.",
       "copyError": "Säwligi göçür"
     },
     "telegramChannel": {

@@ -89,6 +89,6 @@ class AppListContribution {
     ].join(' · ');
     return '#apps App list for auto selection: ${region.name} · ${mode.name}\n'
         '$counts\n'
-        'Hiddify $appVersion ($build) · $os $osVersion';
+        'Trail $appVersion ($build) · $os $osVersion';
   }
 }

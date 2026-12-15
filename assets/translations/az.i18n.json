@@ -218,7 +218,7 @@
         "share": "Paylaş",
         "edit": "Redaktə et",
         "shareTitle": "Proksini paylaş",
-        "configHint": "Yalnız bu proksi və onun vasitəsilə qoşulduğu proksilər. Hiddify bunu hər hansı konfiqurasiya kimi idxal edir.",
+        "configHint": "Yalnız bu proksi və onun vasitəsilə qoşulduğu proksilər. Trail bunu hər hansı konfiqurasiya kimi idxal edir.",
         "editTitle": "Yeni profil kimi redaktə et",
         "editMsg": "“${name}” redaktə edə biləcəyiniz yeni profilə köçürülür. Abunəlik hər yenilənmədə proksilərini əvəz etdiyi üçün orijinal olduğu kimi qalır.",
         "editConfirm": "Köçür və redaktə et",
@@ -277,7 +277,7 @@
       "updateSubscriptions": "Abunəlikləri yenilə",
       "share": {
         "title": "Profili paylaş",
-        "scanHint": "Bu profili əlavə etmək üçün başqa cihazda Hiddify ilə skan edin",
+        "scanHint": "Bu profili əlavə etmək üçün başqa cihazda Trail ilə skan edin",
         "link": "Abunəlik keçidi",
         "config": "Konfiqurasiya",
         "configHint": "Bu profilin işlədiyi tam JSON, parametrləriniz daxil olmaqla",
@@ -982,7 +982,7 @@
         "someApps": "Brauzerlər və əksər tətbiqlər",
         "switched": "Sistem proksisi rejiminə keçildi. Bunu Parametrlərdə dəyişə bilərsiniz.",
         "waitingTitle": "Administrator icazəsi gözlənilir",
-        "waitingMsg": "Hiddify VPN rejiminə icazə verməyinizi gözləyir.",
+        "waitingMsg": "Trail VPN rejiminə icazə verməyinizi gözləyir.",
         "waitingWhere": "Açılan pəncərədə:",
         "waitingWindows": "“Bəli” düyməsinə klikləyin.",
         "waitingMac": "Mac parolunuzu daxil edin və təsdiq edin.",
@@ -999,22 +999,22 @@
         "helpProsTitle": "Üstünlüklər",
         "helpConsTitle": "Nəzərə alın",
         "helpVpn": {
-          "what": "Hiddify kompüterinizə virtual şəbəkə əlavə edir və hər tətbiqin internet trafiki özü-özünə onun üzərindən keçir: brauzerlər, Telegram, oyunlar, yenilənmələr və digərləri. Hər tətbiqdə nəsə ayarlamaq lazım deyil.",
+          "what": "Trail kompüterinizə virtual şəbəkə əlavə edir və hər tətbiqin internet trafiki özü-özünə onun üzərindən keçir: brauzerlər, Telegram, oyunlar, yenilənmələr və digərləri. Hər tətbiqdə nəsə ayarlamaq lazım deyil.",
           "pros": [
-            "Hər tətbiq Hiddify vasitəsilə işləyir, hər tətbiqdə parametr tələb olunmur.",
+            "Hər tətbiq Trail vasitəsilə işləyir, hər tətbiqdə parametr tələb olunmur.",
             "Proksi parametrlərini nəzərə almayan Telegram və oyunlar kimi tətbiqlər də işləyir.",
-            "Ad sorğuları (DNS) da Hiddify vasitəsilə gedir, ona görə bu yolla bloklanan saytlar da açılır."
+            "Ad sorğuları (DNS) da Trail vasitəsilə gedir, ona görə bu yolla bloklanan saytlar da açılır."
           ],
           "cons": [
-            "İlk dəfə kompüteriniz Hiddify-ın fon xidmətini quraşdırmaq üçün administrator icazəsi soruşur. Bundan sonra soruşmadan qoşulur.",
+            "İlk dəfə kompüteriniz Trail-ın fon xidmətini quraşdırmaq üçün administrator icazəsi soruşur. Bundan sonra soruşmadan qoşulur.",
             "İstifadə edərkən digər VPN tətbiqlərini söndürün: ikisi eyni vaxtda bir-birinə mane olur."
           ]
         },
         "helpSystemProxy": {
-          "what": "Hiddify kompüterinizin proksi parametrini dəyişir. Veb brauzerlər kimi bu parametrə əməl edən tətbiqlər trafikini Hiddify vasitəsilə göndərir; qalanları Hiddify söndürülmüş kimi birbaşa qoşulur.",
+          "what": "Trail kompüterinizin proksi parametrini dəyişir. Veb brauzerlər kimi bu parametrə əməl edən tətbiqlər trafikini Trail vasitəsilə göndərir; qalanları Trail söndürülmüş kimi birbaşa qoşulur.",
           "pros": [
             "Administrator icazəsi lazım deyil.",
-            "Tez aktiv və deaktiv olunur, bağlantını kəsdiyiniz zaman Hiddify parametri əvvəlki vəziyyətinə qaytarır.",
+            "Tez aktiv və deaktiv olunur, bağlantını kəsdiyiniz zaman Trail parametri əvvəlki vəziyyətinə qaytarır.",
             "Kompüterinizdəki digər şəbəkə alətləri ilə yanaşı işləyir."
           ],
           "cons": [
@@ -1115,18 +1115,18 @@
       "scrubSecrets": "IP, domen və açarlar silinir",
       "encryptingLogs": "Loglar şifrələnir",
       "notEncrypted": "Loglar şifrələnməyib",
-      "title": "Hiddify son dəfə çökdü",
+      "title": "Trail son dəfə çökdü",
       "msg": "Düzəltməyimiz üçün hesabat göndərin. Loglar da əlavə olunur.",
       "sendHiddify": "Hiddify-a göndər",
       "sendHiddifyMsg": "Tətbiq hesabatı özü yükləyir",
       "sent": "Hesabat göndərildi. Təşəkkür edirik!",
       "sendFailed": "Hesabatı göndərmək alınmadı. Əvəzində e-poçt və ya Telegram sınayın.",
-      "subject": "Hiddify qəza hesabatı",
+      "subject": "Trail qəza hesabatı",
       "problemTitle": "Problem barədə bildir",
       "problemMsg": "Nəyin səhv getdiyini yazın. Loglar da əlavə olunur.",
       "description": "Nə baş verdi? (istəyə bağlı)",
       "descriptionHint": "Nə etdiniz, nə gözləyirdiniz, əvəzinə nə gördünüz",
-      "problemSubject": "Hiddify problem hesabatı",
+      "problemSubject": "Trail problem hesabatı",
       "back": "Geri",
       "chooseHow": "Necə göndərmək istəyirsiniz?",
       "steps": {
@@ -1161,7 +1161,7 @@
         "step1Msg": "Sonra özü sönür",
         "step2": "Yenidən qoşulun və problemi təkrarlayın",
         "step2Msg": "Problem olanda nə etmişdinizsə, eynisini edin",
-        "step2Connected": "Yazmağa başlamaq üçün Hiddify özü yenidən qoşulur. İndi əvvəl problem yaradan addımı təkrarlayın.",
+        "step2Connected": "Yazmağa başlamaq üçün Trail özü yenidən qoşulur. İndi əvvəl problem yaradan addımı təkrarlayın.",
         "step3": "Bura qayıdın və hesabatı göndərin",
         "step3Msg": "“Problem bildir” bölməsini yenidən açın və nə gördüyünüzü yazın",
         "privacy": "Cihazınızdan nəsə çıxmamış IP, domen və açarlar silinir. $minutes dəqiqədən sonra loglar adi rejimə qayıdır.",
@@ -1237,7 +1237,7 @@
         "Tətbiqin proksi parametrlərini açın",
         "SOCKS5 və ya HTTP seçin",
         "Aşağıdakı dəyərləri daxil edin · köçürmək üçün toxunun",
-        "Hiddify-ı qoşulu saxlayın"
+        "Trail-ı qoşulu saxlayın"
       ],
       "hint": "Proksi rejimi · necə istifadə etməli",
       "setPassword": "Parol təyin et",
@@ -1258,16 +1258,16 @@
     },
     "dbNewerThanApp": {
       "title": "Saxlanılmış məlumatlar daha yeni versiyadandır",
-      "msg": "Profilləriniz və parametrləriniz Hiddify-ın daha yeni versiyası tərəfindən saxlanılıb və bu köhnə versiya onları oxuya bilmir. Onları saxlamaq üçün ən son versiyanı quraşdırın və ya bu versiyadan istifadə etmək üçün onları silin.",
+      "msg": "Profilləriniz və parametrləriniz Trail-ın daha yeni versiyası tərəfindən saxlanılıb və bu köhnə versiya onları oxuya bilmir. Onları saxlamaq üçün ən son versiyanı quraşdırın və ya bu versiyadan istifadə etmək üçün onları silin.",
       "deleteData": "Məlumatları sil",
       "deleteConfirm": "Saxlanılmış məlumatlar silinir. Abunəlikləriniz və yerli profilləriniz mümkün olduqda geri əlavə olunur; daha yeni versiyanın saxladığı qalan hər şey itirilir.",
       "downloadLatest": "Ən son versiyanı endir"
     },
     "dbBroken": {
       "title": "Saxlanılmış məlumatları açmaq olmur",
-      "msg": "Hiddify saxlanılmış profillərini aça bilmədi. Yenidən başlamaq üçün saxlanılmış məlumatları silin: abunəlikləriniz və yerli profilləriniz mümkün olduqda geri əlavə olunur, parametrləriniz saxlanılır.",
+      "msg": "Trail saxlanılmış profillərini aça bilmədi. Yenidən başlamaq üçün saxlanılmış məlumatları silin: abunəlikləriniz və yerli profilləriniz mümkün olduqda geri əlavə olunur, parametrləriniz saxlanılır.",
       "wipeData": "Məlumatları sil",
-      "wipeConfirm": "Saxlanılmış məlumatlar silinir və Hiddify yenidən başlayır. Hələ də oxuna bilən profillər geri əlavə olunur; qalanlarını bərpa etmək mümkün deyil.",
+      "wipeConfirm": "Saxlanılmış məlumatlar silinir və Trail yenidən başlayır. Hələ də oxuna bilən profillər geri əlavə olunur; qalanlarını bərpa etmək mümkün deyil.",
       "copyError": "Xətanı köçür"
     },
     "telegramChannel": {
