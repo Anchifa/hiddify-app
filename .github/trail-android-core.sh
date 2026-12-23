@@ -19,11 +19,13 @@ git init -q source
 cd source
 git fetch --depth 1 https://github.com/hiddify/hiddify-core.git "$core"
 git checkout -q --detach "$core"
-git -c url.https://github.com/.insteadOf=git@github.com: submodule update --init --depth 1
+git -c url.https://github.com/.insteadOf=git@github.com: submodule update --init --recursive --depth 1 --jobs 4
 go install github.com/sagernet/gomobile/cmd/gobind@v0.1.11
 tags=$(make -s print-TAGS)
 GOOS=android CGO_ENABLED=1 "$(go env GOPATH)/bin/gobind" -lang=go,java -outdir="$work/gen" -tags="$tags" -javapkg=com.hiddify.core -libname=hiddify-core github.com/sagernet/sing-box/experimental/libbox github.com/hiddify/hiddify-core/platform/mobile
 cd "$work"
+# gobind may silently omit constants imported from a missing nested module.
+grep -q DNSModeDisabled gen/java/com/hiddify/core/libbox/Libbox.java
 mkdir classes headers
 find gen/java -name '*.java' > files
 javac -encoding UTF-8 -source 8 -target 8 -classpath "$ANDROID_HOME/platforms/android-36/android.jar" -d classes -h headers @files
