@@ -57,6 +57,7 @@ jobs:
       release: true
       channel: prod
       targets: '["apk"]'
+      trail-core: true
       generated-code: false
       version-report-url: ${{ inputs.version-report-url || vars.TRAIL_VERSION_REPORT_URL }}
       build-number: ${{ needs.version.outputs.build }}
@@ -82,9 +83,13 @@ jobs:
             choco install unzip --yes --no-progress
             command -v unzip
           fi
+      - name: Recover pinned Windows core from Trail 6.0.1
+        shell: pwsh
+        run: ./.github/trail-windows-core.ps1
       - uses: ./.github/actions/setup-flutter
         with:
           platform: windows
+          prepared-core: true
           generated-code: false
       - name: Build the Release tree
         run: make windows-validate
@@ -129,6 +134,8 @@ jobs:
         run: |
           set -euo pipefail
           ls -l out
+          test "$(find out -name '*.apk' | wc -l)" -eq 4
+          test -s out/Hiddify-Windows-Setup-x64.exe
           title="Trail $TAG"
           release_options=()
           if [[ "$PRERELEASE" == true ]]; then

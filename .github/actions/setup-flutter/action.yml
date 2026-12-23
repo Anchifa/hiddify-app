@@ -17,6 +17,9 @@ inputs:
   install-deps:
     description: Run `make <platform>-install-deps`. Not needed to analyze and test.
     default: 'true'
+  prepared-core:
+    description: Core files already provided by the caller
+    default: 'false'
   generated-code:
     description: >
       Take the generated code from the `generated-code` artifact of this run (job `codegen` of
@@ -79,7 +82,7 @@ runs:
       if: runner.os != 'Windows'
       shell: bash
       env:
-        PLATFORM: ${{ inputs.platform }}
+        PLATFORM: ${{ inputs.prepared-core == 'true' && 'common' || inputs.platform }}
         SKIP_CODEGEN: ${{ inputs.generated-code == 'true' && '1' || '' }}
       run: make "$PLATFORM-prepare"
 
@@ -87,6 +90,6 @@ runs:
       if: runner.os == 'Windows'
       shell: pwsh
       env:
-        PLATFORM: ${{ inputs.platform }}
+        PLATFORM: ${{ inputs.prepared-core == 'true' && 'common' || inputs.platform }}
         SKIP_CODEGEN: ${{ inputs.generated-code == 'true' && '1' || '' }}
       run: make "${env:PLATFORM}-prepare"
