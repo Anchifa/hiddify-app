@@ -32,7 +32,7 @@ Future<void> _open(DialogNotifier dialogs, ProfilesUpdateRunNotifier run) async 
   run.closed();
 }
 
-bool _isStale(DateTime? since) => ForegroundProfilesUpdateNotifier.gaveUp(since, DateTime.now());
+bool _isStale(DateTime? since) => ForegroundProfilesUpdateNotifier.isStale(since, DateTime.now());
 
 class ProfilesUpdateDialog extends HookConsumerWidget {
   const ProfilesUpdateDialog({super.key});

@@ -52,7 +52,32 @@ class VPNService : VpnService(), PlatformInterfaceWrapper {
         return service.onBind(intent)
     }
 
+    private val installHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private val pendingInstalls = mutableSetOf<String>()
+    private val refreshRouting = Runnable {
+        // An installation can arrive after openTun has already scanned the device.
+        // Leave it pending until this start finishes, then check it again.
+        if (service.routingStarting) return@Runnable
+        val rule = Settings.russianBypass
+        if (rule != null && pendingInstalls.any(rule::matches)) service.refreshAppRouting()
+        pendingInstalls.clear()
+    }
+
+    // Package broadcasts arrive on the main thread. Batch a burst of installs into one reconnect.
+    fun onBypassAppInstalled(pkg: String) {
+        pendingInstalls.add(pkg)
+        schedulePendingInstalls()
+    }
+
+    fun schedulePendingInstalls() {
+        if (pendingInstalls.isEmpty()) return
+        installHandler.removeCallbacks(refreshRouting)
+        installHandler.postDelayed(refreshRouting, 750L)
+    }
+
     override fun onDestroy() {
+        installHandler.removeCallbacks(refreshRouting)
+        pendingInstalls.clear()
         service.onDestroy()
     }
 
@@ -112,13 +137,9 @@ class VPNService : VpnService(), PlatformInterfaceWrapper {
     }
 
     private fun applyAppAllowlist(builder: Builder, apps: Iterable<String>, requiredBypass: Set<String>) {
-        var hasAllowedApp = false
-        for (app in apps) {
-            if (app !in requiredBypass && addIncludePackage(builder, app)) hasAllowedApp = true
-        }
-        if (!hasAllowedApp && requiredBypass.isNotEmpty()) {
-            // Android treats an empty allowlist as "all apps". Allow only this service's package
-            // in that case. Its outbound VPN sockets are protected by the service.
+        if (!addAllowedApps(apps, requiredBypass) { addIncludePackage(builder, it) }) {
+            // Android treats an empty allowlist as "all apps", even without required exclusions.
+            // Restrict it to Trail itself. If this fails, do not establish an unrestricted TUN.
             builder.addAllowedApplication(packageName)
         }
     }
@@ -228,7 +249,15 @@ class VPNService : VpnService(), PlatformInterfaceWrapper {
                 if (Settings.perAppProxyMode == PerAppProxyMode.INCLUDE) {
                     applyAppAllowlist(builder, appList, requiredBypass)
                 } else {
-                    (appList.toSet() + requiredBypass + packageName).forEach {
+                    // Also covers installs while the process was dead or started from the tile.
+                    val excluded = appList.toMutableSet()
+                    Settings.russianBypass?.let { rule ->
+                        @Suppress("DEPRECATION")
+                        for (app in packageManager.getInstalledApplications(0)) {
+                            if (rule.matches(app.packageName)) excluded.add(app.packageName)
+                        }
+                    }
+                    (excluded + requiredBypass + packageName).forEach {
                         addExcludePackage(builder, it)
                     }
                 }

@@ -51,6 +51,9 @@ abstract class Preferences {
     <String>[],
   );
 
+  // Read by the Android VPN service when Flutter is not running.
+  static final russianBypassPattern = PreferencesNotifier.create<String, String>('ru_bypass_pattern', '');
+
   static final excludeApps = PreferencesNotifier.create<List<String>, List<String>>(
     "per_app_proxy_exclude_list",
     <String>[],

@@ -564,11 +564,11 @@
           "bypassRegion": "Обход сайтов региона $region"
         },
         "appBasedRouting": {
-          "title": "Маршрутизация по приложениям",
+          "title": "VPN для приложений",
           "hideSysApps": "Скрыть системные приложения",
           "listTitle": {
-            "bypass": "Приложения в обход",
-            "proxy": "Приложения через прокси"
+            "bypass": "Приложения без VPN",
+            "proxy": "Приложения через VPN"
           },
           "chooseApps": "Выбрать приложения",
           "apps": {
@@ -618,11 +618,11 @@
             "clearAllSelections": "Очистить весь выбор"
           },
           "modes": {
-            "proxy": "Только прокси",
-            "bypass": "В обход"
+            "proxy": "Только для выбранных",
+            "bypass": "Для всех, кроме выбранных"
           },
           "autoSelection": {
-            "title": "Автовыбор по региону $region",
+            "title": "Автовыбор · $region",
             "performNow": "Обновить сейчас",
             "updated": {
               "zero": "Обновлено сегодня",

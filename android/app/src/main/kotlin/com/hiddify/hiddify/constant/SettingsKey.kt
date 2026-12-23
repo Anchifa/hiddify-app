@@ -11,6 +11,9 @@ object SettingsKey {
     const val ACTIVE_PROFILE_NAME = "${KEY_PREFIX}active_profile_name"
 
     const val REQUIRED_BYPASS_APPS = "${KEY_PREFIX}required_bypass_apps"
+    const val RU_BYPASS_PATTERN = "${KEY_PREFIX}ru_bypass_pattern"
+    const val AUTO_REGION = "${KEY_PREFIX}auto_apps_selection_region"
+    const val AUTO_OFF = "${KEY_PREFIX}auto_apps_selection_off_by_user"
     const val PER_APP_PROXY_ENABLED = "${KEY_PREFIX}per_app_proxy_enabled"
     const val PER_APP_PROXY_MODE = "${KEY_PREFIX}per_app_proxy_mode"
     const val PER_APP_PROXY_INCLUDE_LIST = "${KEY_PREFIX}per_app_proxy_include_list"

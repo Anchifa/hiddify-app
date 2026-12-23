@@ -135,6 +135,67 @@ void main() {
     );
   });
 
+  test('a delayed delivery starts the daily interval at acknowledgement', () async {
+    offline = true;
+    expect(await reporter().report(_remote(_token)), isFalse);
+    now = now.add(const Duration(days: 2));
+    offline = false;
+    expect(await reporter().report(_remote(_token)), isTrue);
+    now = now.add(const Duration(hours: 23));
+    await reporter().report(_remote(_token));
+    expect(requests, hasLength(2));
+    now = now.add(const Duration(hours: 1));
+    await reporter().report(_remote(_token));
+    expect(requests, hasLength(3));
+  });
+
+  testWidgets('tray retries at 1, 5 and 15 minute intervals without duplicate periodic attempts', (tester) async {
+    var attempts = 0;
+    final schedule = VersionReportSchedule(() async => ++attempts == 5, canRun: () => true);
+    schedule.trigger();
+    await tester.pump();
+    for (final (index, minutes) in [1, 5, 15, 15].indexed) {
+      await tester.pump(Duration(minutes: minutes) - const Duration(seconds: 1));
+      expect(attempts, index + 1);
+      await tester.pump(const Duration(seconds: 1));
+      expect(attempts, index + 2);
+    }
+    schedule.dispose();
+    await tester.pump(const Duration(hours: 1));
+    expect(attempts, 5);
+  });
+
+  testWidgets('VPN up during an offline request queues one immediate retry', (tester) async {
+    var attempts = 0;
+    final schedule = VersionReportSchedule(() async {
+      attempts++;
+      await Future<void>.delayed(const Duration(seconds: 2));
+      return attempts > 1;
+    }, canRun: () => true);
+    schedule.trigger();
+    schedule.trigger();
+    schedule.trigger();
+    expect(attempts, 1);
+    await tester.pump(const Duration(seconds: 2));
+    expect(attempts, 2);
+    await tester.pump(const Duration(minutes: 2));
+    expect(attempts, 2);
+    schedule.dispose();
+  });
+
+  testWidgets('VPN up cancels a pending retry and periodic checks continue in the tray', (tester) async {
+    var attempts = 0;
+    final schedule = VersionReportSchedule(() async => ++attempts > 1, canRun: () => true);
+    schedule.trigger();
+    await tester.pump();
+    schedule.trigger();
+    await tester.pump(const Duration(minutes: 1));
+    expect(attempts, 2);
+    await tester.pump(const Duration(minutes: 14));
+    expect(attempts, 3);
+    schedule.dispose();
+  });
+
   test('allows just a fixed HTTPS endpoint without embedded credentials or query', () {
     expect(VersionReporter.parseEndpoint(_endpoint.toString()), _endpoint);
     for (final raw in [

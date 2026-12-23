@@ -141,6 +141,7 @@ class BoxService(
 
     }
 
+    @Volatile
     var fileDescriptor: ParcelFileDescriptor? = null
 
     private val status = MutableLiveData(Status.Stopped)
@@ -247,6 +248,7 @@ class BoxService(
                 // the stop came first and this start ends here, or Started comes before Stopping
                 coroutineContext.ensureActive()
                 status.value = Status.Started
+                (service as? VPNService)?.schedulePendingInstalls()
                 notification.show(activeProfileName, R.string.status_started)
             }
             notification.start(mutualTls = grpcSetupMode == 2L)
@@ -256,6 +258,43 @@ class BoxService(
             // a stop had the core give this start up (Mobile.cancelStart): the stop tears down
             coroutineContext.ensureActive()
             return StartFailure(Alert.StartService, e.message)
+        }
+    }
+
+    val routingStarting: Boolean get() = status.value == Status.Starting
+
+    // Called on main. Keep the existing gRPC server, notification and network monitor.
+    // The UI may be gone, so the service must restart the core itself even for a UI start.
+    fun refreshAppRouting() {
+        if (service !is VPNService || activePlatformInterface !== platformInterface) return
+        if (status.value != Status.Started || fileDescriptor == null || service.blocking) return
+        status.value = Status.Starting
+        startJob = GlobalScope.launch(Dispatchers.IO) {
+            try {
+                // Keep traffic blocked during this automatic handover. Never drop a working
+                // tunnel if Android refuses the temporary replacement.
+                if (service.blockAll()) {
+                    coroutineContext.ensureActive()
+                    Mobile.setCoreStoppedListener(null)
+                    Mobile.stop()
+                    fileDescriptor?.close()
+                    fileDescriptor = null
+                    coroutineContext.ensureActive()
+                    Mobile.setCoreStoppedListener(coreStoppedListener)
+                    Mobile.start("", "")
+                    check(fileDescriptor != null) { "VPN did not reopen after package installation" }
+                }
+                withContext(Dispatchers.Main) {
+                    coroutineContext.ensureActive()
+                    status.value = Status.Started
+                    service.schedulePendingInstalls()
+                }
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                coroutineContext.ensureActive()
+                Log.e(TAG, "Cannot refresh VPN app routing", e)
+                teardown(StartFailure(Alert.StartService, e.message))
+            }
         }
     }
 

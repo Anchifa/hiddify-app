@@ -1,6 +1,7 @@
 import 'package:gap/gap.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/model/constants.dart';
+import 'package:hiddify/core/model/region.dart';
 import 'package:hiddify/core/preferences/general_preferences.dart';
 import 'package:hiddify/features/app_based_routing/model/app_package_info.dart';
 import 'package:hiddify/features/app_based_routing/overview/app_list_notifier.dart';
@@ -22,7 +23,7 @@ class AppListShareModal extends ConsumerWidget {
     final t = ref.watch(translationsProvider).requireValue;
     final share = t.pages.settings.routing.appBasedRouting.share;
     final theme = Theme.of(context);
-    final region = ref.watch(ConfigOptions.region);
+    final region = ref.watch(Preferences.autoAppsSelectionRegion) ?? ref.watch<Region>(ConfigOptions.region);
     final mode = ref.watch(Preferences.perAppProxyMode);
     // decoded at the screen's density, so the icons stay sharp
     final iconPx = (32 * MediaQuery.devicePixelRatioOf(context)).round();

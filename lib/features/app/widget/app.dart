@@ -13,6 +13,7 @@ import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/model/constants.dart';
 import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/core/preferences/general_preferences.dart';
+import 'package:hiddify/core/preferences/preferences_provider.dart';
 import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
 import 'package:hiddify/core/router/go_router/go_router_notifier.dart';
 import 'package:hiddify/core/router/go_router/helper/active_breakpoint_notifier.dart';
@@ -22,7 +23,9 @@ import 'package:hiddify/core/utils/low_battery.dart';
 import 'package:hiddify/core/widget/ambient_motion.dart';
 import 'package:hiddify/features/app_based_routing/onedash_profile_apps.dart';
 import 'package:hiddify/features/app_based_routing/overview/app_based_routing_notifier.dart';
+import 'package:hiddify/features/app_update/data/app_update_data_providers.dart';
 import 'package:hiddify/features/app_update/notifier/app_update_notifier.dart';
+import 'package:hiddify/features/app_update/update_alerts.dart';
 import 'package:hiddify/features/app_update/version_reporter.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/connection/widget/connection_wrapper.dart';
@@ -36,6 +39,7 @@ import 'package:hiddify/features/profile/overview/profiles_notifier.dart';
 import 'package:hiddify/features/profile/overview/profiles_update_dialog.dart';
 import 'package:hiddify/features/shortcut/shortcut_wrapper.dart';
 import 'package:hiddify/features/system_tray/notifier/system_tray_notifier.dart';
+import 'package:hiddify/features/window/notifier/window_notifier.dart';
 import 'package:hiddify/features/window/widget/window_wrapper.dart';
 import 'package:hiddify/hiddifycore/hiddify_core_service_provider.dart';
 import 'package:hiddify/utils/utils.dart';
@@ -95,20 +99,23 @@ class App extends HookConsumerWidget with WidgetsBindingObserver, PresLogger {
     useEffect(() {
       if (versionReporter == null) return null;
 
-      void report() => unawaited(versionReporter.report(ref.read(activeProfileProvider).value));
-
+      final schedule = VersionReportSchedule(
+        () => versionReporter.report(ref.read(activeProfileProvider).value),
+        canRun: () => PlatformUtils.isWindows || WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed,
+      );
       final profileSubscription = ref.listenManual(activeProfileProvider, (_, next) {
-        unawaited(versionReporter.report(next.value));
+        if (next.hasValue) schedule.trigger();
       }, fireImmediately: true);
-      final lifecycle = AppLifecycleListener(onResume: report);
-      final timer = Timer.periodic(const Duration(minutes: 15), (_) {
-        if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) report();
+      final vpnSubscription = ref.listenManual(connectionNotifierProvider, (previous, next) {
+        if (next.value?.isConnected == true && previous?.value?.isConnected != true) schedule.trigger();
       });
+      final lifecycle = AppLifecycleListener(onResume: schedule.trigger);
 
       return () {
+        schedule.dispose();
         profileSubscription.close();
+        vpnSubscription.close();
         lifecycle.dispose();
-        timer.cancel();
       };
     }, [versionReporter]);
 
@@ -117,25 +124,47 @@ class App extends HookConsumerWidget with WidgetsBindingObserver, PresLogger {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         ref.read(crashReportNotifierProvider.notifier).checkOnStart();
       });
+      final info = ref.read(appInfoProvider).requireValue;
+      final alerts = (PlatformUtils.isWindows || PlatformUtils.isAndroid) && info.release.allowCustomUpdateChecker
+          ? UpdateAlerts(
+              ReleaseReminder(ref.read(sharedPreferencesProvider).requireValue, info.version),
+              ref.read(appUpdateRepositoryProvider),
+            )
+          : null;
       var startupCheckStarted = false;
       Version? offeredMinimum;
       var updateChecks = Future<void>.value();
 
       // Database changes can arrive while a release is being checked or its prompt is open.
       // Run one check at a time and read the current subscription headers when it starts.
-      void queueUpdateCheck({bool startup = false}) {
+      void queueUpdateCheck({bool startup = false, bool tapped = false, bool poll = false}) {
         updateChecks = updateChecks
             .then<void>((_) async {
               if (!context.mounted) return;
               final updater = ref.read(appUpdateNotifierProvider.notifier);
               final profiles = ref.read(profilesNotifierProvider).value ?? const [];
               final minimum = updater.requiredSubscriptionVersion(profiles);
-              if (minimum != null && minimum == offeredMinimum) return;
+              if (minimum != null && minimum == offeredMinimum && !tapped && !poll) return;
               if (minimum == null) offeredMinimum = null;
 
-              final urgentRelease = minimum == null ? null : await updater.checkSubscriptionMinimum(minimum);
+              final urgentRelease = minimum == null || (poll && minimum == offeredMinimum)
+                  ? null
+                  : await updater.checkSubscriptionMinimum(minimum);
               if (!context.mounted) return;
-              final release = urgentRelease ?? (startup ? await updater.checkOnStart() : null);
+              final release =
+                  urgentRelease ??
+                  (alerts != null && (startup || poll || tapped)
+                      ? await alerts.check(
+                          tapped: tapped,
+                          periodic: poll,
+                          foreground: startup && WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed,
+                        )
+                      : startup
+                      ? await updater.checkOnStart()
+                      : null);
+              if (context.mounted && tapped && release == null) {
+                ref.read(inAppNotificationControllerProvider).showSuccessToast('Нет доступных обновлений Trail');
+              }
               if (!context.mounted || release == null) return;
               if (urgentRelease != null) {
                 final refreshed = ref.read(profilesNotifierProvider).value ?? const [];
@@ -151,14 +180,32 @@ class App extends HookConsumerWidget with WidgetsBindingObserver, PresLogger {
                   );
             })
             .catchError((Object error, StackTrace stackTrace) {
+              if (tapped && context.mounted) {
+                ref.read(inAppNotificationControllerProvider).showErrorToast('Не удалось проверить обновления Trail');
+              }
               loggy.warning('failed to offer an app update', error, stackTrace);
             });
       }
 
+      if (alerts != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!context.mounted) return;
+          unawaited(
+            alerts.start(
+              open: () async {
+                if (!context.mounted) return;
+                if (PlatformUtils.isWindows) await ref.read(windowNotifierProvider.notifier).show();
+                if (context.mounted) queueUpdateCheck(tapped: true);
+              },
+              poll: () => queueUpdateCheck(poll: true),
+            ),
+          );
+        });
+      }
       final profileUpdates = ref.listenManual(profilesNotifierProvider, (_, next) {
         if (startupCheckStarted && next.hasValue) queueUpdateCheck();
       });
-      // Keep the regular daily check at startup. Subscription minimums can also apply after startup.
+      // Subscription minimums can also apply after startup.
       final updateCheck = Timer(const Duration(seconds: 20), () {
         startupCheckStarted = true;
         queueUpdateCheck(startup: true);
@@ -180,6 +227,7 @@ class App extends HookConsumerWidget with WidgetsBindingObserver, PresLogger {
         await ref.read(dialogNotifierProvider.notifier).showTelegramChannel();
       });
       return () {
+        alerts?.dispose();
         updateCheck.cancel();
         profileUpdates.close();
         telegramOffer.cancel();

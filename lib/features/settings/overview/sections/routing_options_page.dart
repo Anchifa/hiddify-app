@@ -189,7 +189,11 @@ class _AppBasedRoutingSection extends ConsumerWidget {
     final appBasedRouting = t.pages.settings.routing.appBasedRouting;
     final mode = ref.watch(Preferences.perAppProxyModeInUse);
     final requiredBypass = ref.watch(requiredBypassAppsProvider);
-    final region = ref.watch(ConfigOptions.region);
+    final region = appSelectionRegion(
+      ref.watch(Preferences.perAppProxyMode),
+      ref.watch(ConfigOptions.region),
+      ref.watch(Preferences.autoAppsSelectionRegion),
+    );
     final service = ref.read(appBasedRoutingProvider.notifier);
     return AnimatedSize(
       duration: const Duration(milliseconds: 300),
@@ -198,30 +202,13 @@ class _AppBasedRoutingSection extends ConsumerWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // both modes sit under the name, the other one a tap away; only the switch turns it off
           ListTile(
             title: Text(appBasedRouting.title),
-            subtitle: mode == null
-                ? null
-                // the pills start where the title starts, a little below it
-                : Transform.translate(
-                    offset: const Offset(0, 2),
-                    child: Wrap(
-                      spacing: 4,
-                      children: [
-                        for (final option in const [AppProxyMode.exclude, AppProxyMode.include])
-                          _ModeOption(
-                            label: option.present(t),
-                            selected: option == mode,
-                            onTap: () => service.changeMode(option),
-                          ),
-                      ],
-                    ),
-                  ),
             onTap: mode == null ? () => service.setEnabled(true) : null,
             trailing: Switch(value: mode != null, onChanged: service.setEnabled),
           ),
           if (mode != null) ...[
+            AppRoutingChoices(mode: mode, translations: t, onChanged: service.changeMode),
             _AppListRow(mode: mode),
             if (region != Region.other) ...[
               const Divider(height: 1, indent: 16, endIndent: 16),
@@ -240,32 +227,32 @@ class _AppBasedRoutingSection extends ConsumerWidget {
   }
 }
 
-/// A mode under the section's name: the current one sits in a tinted pill, the other is a tap away.
-class _ModeOption extends StatelessWidget {
-  const _ModeOption({required this.label, required this.selected, required this.onTap});
+class AppRoutingChoices extends StatelessWidget {
+  const AppRoutingChoices({super.key, required this.mode, required this.translations, required this.onChanged});
 
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
+  final AppProxyMode mode;
+  final Translations translations;
+  final ValueChanged<AppProxyMode> onChanged;
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    const radius = BorderRadius.all(Radius.circular(12));
-    return Semantics(
-      button: true,
-      selected: selected,
-      child: InkWell(
-        onTap: selected ? null : onTap,
-        borderRadius: radius,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-          decoration: selected ? BoxDecoration(color: colorScheme.secondaryContainer, borderRadius: radius) : null,
-          child: Text(
-            label,
-            style: TextStyle(color: selected ? colorScheme.onSecondaryContainer : colorScheme.onSurfaceVariant),
-          ),
-        ),
+    return RadioGroup<AppProxyMode>(
+      groupValue: mode,
+      onChanged: (next) {
+        if (next != null && next != mode) onChanged(next);
+      },
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final option in const [AppProxyMode.exclude, AppProxyMode.include])
+            RadioListTile<AppProxyMode>(
+              value: option,
+              title: Text(option.present(translations)),
+              contentPadding: const EdgeInsetsDirectional.only(start: 8, end: 16),
+              controlAffinity: ListTileControlAffinity.leading,
+              dense: true,
+            ),
+        ],
       ),
     );
   }
@@ -276,84 +263,53 @@ class _AppListRow extends ConsumerWidget {
 
   final AppProxyMode mode;
 
-  static const _maxLogos = 10;
+  static const _maxLogos = 2;
   static const _loadingLogo = ClipOval(child: ShimmerSkeleton(width: 24, height: 24));
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(translationsProvider).requireValue;
     final theme = Theme.of(context);
-    final appBasedRouting = t.pages.settings.routing.appBasedRouting;
     final flags = ref.watch(appListProvider(mode)).value;
-    // the text sits close to the logos and is smaller than a list title; the row is 48 dp, like auto selection
-    ListTile row({required Widget leading, required Widget title}) => ListTile(
+    final required = ref.watch(requiredBypassAppsProvider);
+    final installed = ref.watch(routingPackagesProvider).value;
+    final apps = <String>{
+      if (flags != null)
+        for (final entry in flags.entries)
+          if (!PkgFlag.forceDeselection.check(entry.value) && !required.contains(entry.key)) entry.key,
+      if (mode == AppProxyMode.exclude && installed != null) ...required.intersection(installed),
+    };
+    return ListTile(
       minTileHeight: 48,
-      horizontalTitleGap: 8,
-      titleTextStyle: theme.textTheme.bodyMedium,
-      leading: leading,
-      title: title,
-      trailing: const Icon(Icons.chevron_right_rounded),
+      horizontalTitleGap: 12,
+      title: Text(mode.listTitle(t), style: theme.textTheme.bodyMedium),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (flags != null && installed != null) Text('${apps.length}'),
+          const Icon(Icons.chevron_right_rounded),
+        ],
+      ),
       onTap: () => context.goNamed('appList'),
+      leading: apps.isEmpty ? const Icon(Icons.apps_rounded) : _logos(context, ref, apps),
     );
+  }
 
-    // placeholders until the list loads, at the loaded row's height, so nothing jumps
-    if (flags == null) {
-      return row(
-        leading: _LogoStack(children: List.filled(3, _loadingLogo)),
-        title: const Align(alignment: AlignmentDirectional.centerStart, child: ShimmerSkeleton(width: 56, height: 14)),
-      );
-    }
-    bool active(int flag) => !PkgFlag.forceDeselection.check(flag);
-    // your own picks get a logo first
-    final apps = [
-      for (final entry in flags.entries)
-        if (active(entry.value) && PkgFlag.userSelection.check(entry.value)) entry.key,
-      for (final entry in flags.entries)
-        if (active(entry.value) && !PkgFlag.userSelection.check(entry.value)) entry.key,
-    ];
-    if (apps.isEmpty) {
-      final color = theme.colorScheme.primary;
-      return row(
-        // an empty slot the size of a logo
-        leading: _LogoStack(
-          children: [
-            Container(
-              width: 24,
-              height: 24,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: color, width: 1.5),
-              ),
-              child: Icon(Icons.add_rounded, size: 16, color: color),
-            ),
-          ],
-        ),
-        title: Text(appBasedRouting.chooseApps, style: TextStyle(color: color)),
-      );
-    }
+  Widget _logos(BuildContext context, WidgetRef ref, Set<String> apps) {
     final logoApps = apps.take(_maxLogos).toList();
     // decoded at the screen's density, so the logos stay sharp
     final logoPx = (24 * MediaQuery.devicePixelRatioOf(context)).round();
-    return row(
-      // each logo fills its place when it loads; the text is final already
-      leading: _LogoStack(
-        children: [
-          for (final pkg in logoApps)
-            switch (ref.watch(appLogoProvider(pkg))) {
-              AsyncData(value: final icon?) => ClipOval(
-                child: Image.memory(icon, width: 24, height: 24, cacheWidth: logoPx, cacheHeight: logoPx),
-              ),
-              AsyncLoading() => _loadingLogo,
-              _ => const Icon(Icons.android_rounded),
-            },
-        ],
-      ),
-      // the logos stand for the first apps, so the text counts only the rest
-      title: Text(
-        apps.length > logoApps.length
-            ? appBasedRouting.moreApps(n: apps.length - logoApps.length)
-            : appBasedRouting.apps(n: apps.length),
-      ),
+    return _LogoStack(
+      children: [
+        for (final pkg in logoApps)
+          switch (ref.watch(appLogoProvider(pkg))) {
+            AsyncData(value: final icon?) => ClipOval(
+              child: Image.memory(icon, width: 24, height: 24, cacheWidth: logoPx, cacheHeight: logoPx),
+            ),
+            AsyncLoading() => _loadingLogo,
+            _ => const Icon(Icons.android_rounded),
+          },
+      ],
     );
   }
 }

@@ -7,6 +7,7 @@ import 'package:hiddify/features/app_based_routing/data/selected_data_provider.d
 import 'package:hiddify/features/app_based_routing/model/per_app_proxy_backup.dart';
 import 'package:hiddify/features/app_based_routing/model/per_app_proxy_mode.dart';
 import 'package:hiddify/features/app_based_routing/model/pkg_flag.dart';
+import 'package:hiddify/features/app_based_routing/overview/app_based_routing_notifier.dart';
 import 'package:hiddify/features/profile/data/profile_parser.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
@@ -55,7 +56,9 @@ Future<void> _apply(Ref ref, String value) async {
       ),
     ),
   );
-  await ref.read(Preferences.perAppProxyMode.notifier).update(exclude);
-  await ref.read(Preferences.perAppProxyEnabled.notifier).update(true);
   await ref.read(_appliedPerAppProxy.notifier).update(value);
+  // A refreshed bypass list must not switch a user out of proxy-only mode.
+  if (ref.read(Preferences.perAppProxyMode) == exclude && !ref.read(Preferences.perAppProxyEnabled)) {
+    await ref.read(appBasedRoutingProvider.notifier).setEnabled(true);
+  }
 }

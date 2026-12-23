@@ -26,9 +26,9 @@ class ForegroundProfilesUpdateNotifier extends _$ForegroundProfilesUpdateNotifie
   /// When each failing profile's update fell due, by id: until one succeeds.
   static const failingKey = "profiles_update_failing_since";
 
-  /// A profile whose updates failed this long is no longer updated on its own; a manual update
-  /// still runs, and one that succeeds starts over.
-  static const giveUpAfter = Duration(days: 3);
+  static const lastFailureKey = 'profiles_update_last_failure';
+  static const retryInterval = Duration(hours: 6);
+  static const staleAfter = Duration(days: 3);
 
   @override
   Stream<ProfileUpdateStatus?> build() {
@@ -83,21 +83,22 @@ class ForegroundProfilesUpdateNotifier extends _$ForegroundProfilesUpdateNotifie
     }
   }
 
-  /// Whether a profile failing since [since] is no longer updated on its own at [now].
-  static bool gaveUp(DateTime? since, DateTime now) => since != null && now.difference(since) >= giveUpAfter;
+  static bool isStale(DateTime? since, DateTime now) => since != null && now.difference(since) >= staleAfter;
 
-  /// When a failing profile's update fell due: its last success plus its update interval. A
-  /// subscription that broke long ago (before an app update, or while the app was closed) gives up
-  /// on its first failed run, not three days after it.
+  static bool retryDue(DateTime? since, DateTime? lastFailure, DateTime now) {
+    // Older clients saved only the due date. Try once immediately after upgrading.
+    if (!isStale(since, now) || lastFailure == null || lastFailure.isAfter(now)) return true;
+    return now.difference(lastFailure) >= retryInterval;
+  }
+
   @visibleForTesting
   static DateTime failingSince(DateTime lastSuccess, Duration? updateInterval) =>
       lastSuccess.add(updateInterval ?? Duration.zero);
 
-  Map<String, DateTime> _failingSince() => readFailingSince(ref.read(sharedPreferencesProvider).requireValue);
+  static Map<String, DateTime> readFailingSince(SharedPreferences prefs) => _readTimes(prefs, failingKey);
 
-  /// When each failing profile's update fell due, by id, as the last update run saved it.
-  static Map<String, DateTime> readFailingSince(SharedPreferences prefs) {
-    final raw = prefs.getString(failingKey);
+  static Map<String, DateTime> _readTimes(SharedPreferences prefs, String key) {
+    final raw = prefs.getString(key);
     if (raw == null) return {};
     try {
       return {
@@ -109,12 +110,12 @@ class ForegroundProfilesUpdateNotifier extends _$ForegroundProfilesUpdateNotifie
     }
   }
 
-  Future<void> _saveFailing(Map<String, DateTime> failing) => ref
+  Future<void> _saveTimes(String key, Map<String, DateTime> failing) => ref
       .read(sharedPreferencesProvider)
       .requireValue
-      .setString(failingKey, jsonEncode({for (final e in failing.entries) e.key: e.value.toIso8601String()}));
+      .setString(key, jsonEncode({for (final e in failing.entries) e.key: e.value.toIso8601String()}));
 
-  /// A [force]d run updates every subscription, even one that gave up, and reports each step in
+  /// A [force]d run updates every subscription, even during the retry interval, and reports each step in
   /// [profilesUpdateRunProvider]; the periodic run is silent.
   @visibleForTesting
   Future<void> updateProfiles({bool force = false}) async {
@@ -141,7 +142,9 @@ class ForegroundProfilesUpdateNotifier extends _$ForegroundProfilesUpdateNotifie
           .first;
       final remoteProfiles = profiles.whereType<RemoteProfileEntity>().toList();
 
-      final failing = _failingSince();
+      final prefs = ref.read(sharedPreferencesProvider).requireValue;
+      final failing = readFailingSince(prefs);
+      final lastFailure = _readTimes(prefs, lastFailureKey);
       final now = DateTime.now();
       // a profile updated since it began to fail works again (a manual update, say)
       failing.removeWhere(
@@ -149,8 +152,9 @@ class ForegroundProfilesUpdateNotifier extends _$ForegroundProfilesUpdateNotifie
             remoteProfiles.none((p) => p.id == id) ||
             remoteProfiles.any((p) => p.id == id && p.lastUpdate.isAfter(since)),
       );
+      lastFailure.removeWhere((id, _) => !failing.containsKey(id));
       final toUpdate = remoteProfiles.where((profile) {
-        if (!force && gaveUp(failing[profile.id], now)) {
+        if (!force && !retryDue(failing[profile.id], lastFailure[profile.id], now)) {
           loggy.debug("skipping profile [${profile.id}] update: failing since [${failing[profile.id]}]");
           return false;
         }
@@ -173,14 +177,17 @@ class ForegroundProfilesUpdateNotifier extends _$ForegroundProfilesUpdateNotifie
         final updater = ref.read(updateProfileNotifierProvider(profile.id).notifier);
         await updater.updateProfile(profile, isBulk: true);
         if (ref.read(updateProfileNotifierProvider(profile.id)) case AsyncError(:final error)) {
+          lastFailure[profile.id] = DateTime.now().toUtc();
           final since = failing[profile.id] = failingSince(profile.lastUpdate, profile.options?.updateInterval);
           run?.step(profile.id, ProfileUpdateStep.failed, error: error, failingSince: since);
         } else {
           failing.remove(profile.id);
+          lastFailure.remove(profile.id);
           run?.step(profile.id, ProfileUpdateStep.updated);
         }
       }
-      await _saveFailing(failing);
+      await _saveTimes(failingKey, failing);
+      await _saveTimes(lastFailureKey, lastFailure);
     } finally {
       run?.finish();
       await ref.read(sharedPreferencesProvider).requireValue.setString(prefKey, DateTime.now().toIso8601String());

@@ -51,18 +51,18 @@ void main() {
     );
   });
 
-  test('a subscription failing to update counts only once updates gave up', () {
+  test('a subscription failing to update counts only after three days', () {
     expect(
       reasons(
-        [remote('gaveUp'), remote('recent'), remote('recovered')],
+        [remote('stale'), remote('recent'), remote('recovered')],
         {
-          'gaveUp': DateTime(2026, 11, 2),
+          'stale': DateTime(2026, 11, 2),
           'recent': DateTime(2026, 11, 8),
           // updated again after it began to fail
           'recovered': DateTime(2026, 10),
         },
       ),
-      {'gaveUp': InactiveReason.updateFailing},
+      {'stale': InactiveReason.updateFailing},
     );
   });
 }

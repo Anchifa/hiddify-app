@@ -8,6 +8,7 @@ import 'package:hiddify/core/router/bottom_sheets/bottom_sheets_notifier.dart';
 import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
 import 'package:hiddify/features/app_based_routing/data/selected_data_provider.dart';
 import 'package:hiddify/features/app_based_routing/model/app_package_info.dart';
+import 'package:hiddify/features/app_based_routing/model/per_app_proxy_mode.dart';
 import 'package:hiddify/features/app_based_routing/model/pkg_flag.dart';
 import 'package:hiddify/features/app_based_routing/onedash_profile_apps.dart';
 import 'package:hiddify/features/app_based_routing/overview/app_list_notifier.dart';
@@ -348,8 +349,7 @@ class AppListPage extends HookConsumerWidget with PresLogger {
                 maxLines: required ? 2 : 1,
                 overflow: TextOverflow.ellipsis,
               ),
-              value: required || flag == null ? required : PkgFlag.checkboxValue(flag),
-              tristate: !required,
+              value: required ? mode != AppProxyMode.include : flag != null && !PkgFlag.forceDeselection.check(flag),
               onChanged: required || mode == null
                   ? null
                   : (_) => ref.read(appListProvider(mode).notifier).updatePkg(package.packageName),

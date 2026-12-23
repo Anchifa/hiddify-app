@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.util.Base64
 import com.hiddify.hiddify.bg.ProxyService
+import com.hiddify.hiddify.bg.RussianBypass
 import com.hiddify.hiddify.bg.VPNService
 import com.hiddify.hiddify.constant.PerAppProxyMode
 import com.hiddify.hiddify.constant.ServiceMode
@@ -37,6 +38,14 @@ object Settings {
     val requiredBypassApps: Set<String>
         get() = preferences.getString(SettingsKey.REQUIRED_BYPASS_APPS, "").orEmpty()
             .split(';').filter(String::isNotEmpty).toSet()
+
+    internal val russianBypass: RussianBypass?
+        get() = RussianBypass.from(
+            perAppProxyEnabled && perAppProxyMode == PerAppProxyMode.EXCLUDE,
+            preferences.getString(SettingsKey.AUTO_REGION, null),
+            preferences.getBoolean(SettingsKey.AUTO_OFF, false),
+            preferences.getString(SettingsKey.RU_BYPASS_PATTERN, "").orEmpty(),
+        )
 
     val perAppProxyList: List<String>
         get() {

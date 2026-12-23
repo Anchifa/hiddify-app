@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
@@ -34,7 +35,7 @@ final versionReporterProvider = Provider<VersionReporter?>((ref) {
   );
 });
 
-typedef _Observation = ({String version, DateTime observedAt, bool delivered});
+typedef _Observation = ({String version, DateTime observedAt, DateTime? deliveredAt});
 
 class VersionReporter with AppLogger {
   VersionReporter({
@@ -74,13 +75,14 @@ class VersionReporter with AppLogger {
     return uri;
   }
 
-  Future<void> report(ProfileEntity? profile) async {
-    if (profile is! RemoteProfileEntity) return;
+  /// Returns false when delivery should be retried.
+  Future<bool> report(ProfileEntity? profile) async {
+    if (profile is! RemoteProfileEntity) return true;
     final token = profile.populatedHeaders?[versionReportKeyHeader];
-    if (token is! String || _tokens.stringMatch(token) != token) return;
+    if (token is! String || _tokens.stringMatch(token) != token) return true;
     final scope = sha256.convert(utf8.encode('$_endpoint\n$token'));
     final key = 'trail_version_report_$scope';
-    if (!_inFlight.add(key)) return;
+    if (!_inFlight.add(key)) return true;
 
     try {
       final now = _clock().toUtc();
@@ -88,17 +90,17 @@ class VersionReporter with AppLogger {
       final currentVersion = _appInfo.version;
       final _Observation observation;
       if (previous == null || previous.version != currentVersion || previous.observedAt.isAfter(now)) {
-        observation = (version: currentVersion, observedAt: now, delivered: false);
-      } else if (previous.delivered) {
-        if (now.difference(previous.observedAt) < _interval) return;
-        observation = (version: currentVersion, observedAt: now, delivered: false);
+        observation = (version: currentVersion, observedAt: now, deliveredAt: null);
+      } else if (previous.deliveredAt case final deliveredAt?) {
+        if (!deliveredAt.isAfter(now) && now.difference(deliveredAt) < _interval) return true;
+        observation = (version: currentVersion, observedAt: now, deliveredAt: null);
       } else {
         observation = previous;
       }
 
       final installation = _preferences.getString(_installationKey) ?? const Uuid().v4();
       if (!await _preferences.setString(_installationKey, installation) || !await _saveObservation(key, observation)) {
-        return;
+        return false;
       }
 
       final response = await _client.postUri<void>(
@@ -116,7 +118,12 @@ class VersionReporter with AppLogger {
         ),
       );
       if (response.statusCode == 204) {
-        await _saveObservation(key, (version: currentVersion, observedAt: observation.observedAt, delivered: true));
+        await _saveObservation(key, (
+          version: currentVersion,
+          observedAt: observation.observedAt,
+          deliveredAt: _clock().toUtc(),
+        ));
+        return true;
       }
     } on DioException catch (error) {
       // The exception contains request headers. Log only the failure category.
@@ -128,19 +135,25 @@ class VersionReporter with AppLogger {
     } finally {
       _inFlight.remove(key);
     }
+    return false;
   }
 
   _Observation? _readObservation(String key) {
     final value = _preferences.getString(key);
     if (value == null) return null;
     try {
-      if (jsonDecode(value) case {
+      final data = jsonDecode(value);
+      if (data case {
         'version': final String version,
         'observed_at': final String date,
         'delivered': final bool delivered,
       }) {
         if (DateTime.tryParse(date) case final observedAt?) {
-          return (version: version, observedAt: observedAt, delivered: delivered);
+          return (
+            version: version,
+            observedAt: observedAt,
+            deliveredAt: delivered ? DateTime.tryParse(data['delivered_at']?.toString() ?? '') ?? observedAt : null,
+          );
         }
       }
     } on FormatException {
@@ -154,7 +167,70 @@ class VersionReporter with AppLogger {
     jsonEncode({
       'version': observation.version,
       'observed_at': observation.observedAt.toIso8601String(),
-      'delivered': observation.delivered,
+      'delivered': observation.deliveredAt != null,
+      if (observation.deliveredAt case final time?) 'delivered_at': time.toIso8601String(),
     }),
   );
+}
+
+/// One schedule for the current profile. Always reread it before sending.
+class VersionReportSchedule {
+  VersionReportSchedule(this._send, {required this.canRun}) {
+    _periodic = Timer.periodic(const Duration(minutes: 15), (_) {
+      if (_retry == null && !_running && canRun()) trigger();
+    });
+  }
+
+  final Future<bool> Function() _send;
+  final bool Function() canRun;
+  late final Timer _periodic;
+  Timer? _retry;
+  int _failures = 0;
+  bool _running = false;
+  bool _queued = false;
+  bool _disposed = false;
+
+  void trigger() {
+    if (_disposed) return;
+    if (_running) {
+      // A VPN connection or profile change can arrive during an offline request.
+      _queued = true;
+      return;
+    }
+    _retry?.cancel();
+    _retry = null;
+    unawaited(_run());
+  }
+
+  Future<void> _run() async {
+    _running = true;
+    try {
+      final done = await _send();
+      if (_disposed) return;
+      if (done) _failures = 0;
+      if (!done && !_queued) {
+        final minutes = switch (++_failures) {
+          1 => 1,
+          2 => 5,
+          _ => 15,
+        };
+        _retry = Timer(Duration(minutes: minutes), () {
+          _retry = null;
+          if (canRun()) trigger();
+        });
+      }
+    } finally {
+      _running = false;
+      if (_queued) {
+        _queued = false;
+        trigger();
+      }
+    }
+  }
+
+  void dispose() {
+    _disposed = true;
+    _periodic.cancel();
+    _retry?.cancel();
+  }
 }

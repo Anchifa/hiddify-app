@@ -50,7 +50,7 @@ enum InactiveReason { expired, noTraffic, updateFailing }
 typedef InactiveProfile = ({RemoteProfileEntity profile, InactiveReason reason, DateTime? since});
 
 /// The subscriptions in [profiles] that no longer work at [now]: expired, out of traffic, or
-/// failing to update long enough that they are no longer updated on their own ([failingSince]
+/// failing to update for at least three days ([failingSince]
 /// as the update run saves it). Local profiles never expire, so they are never listed.
 List<InactiveProfile> findInactiveProfiles(
   Iterable<ProfileEntity> profiles,
@@ -64,7 +64,7 @@ List<InactiveProfile> findInactiveProfiles(
       else if (profile.subInfo case final info? when info.consumption >= info.total)
         (profile: profile, reason: InactiveReason.noTraffic, since: null)
       else if (failingSince[profile.id] case final since?
-          when ForegroundProfilesUpdateNotifier.gaveUp(since, now) && !profile.lastUpdate.isAfter(since))
+          when ForegroundProfilesUpdateNotifier.isStale(since, now) && !profile.lastUpdate.isAfter(since))
         (profile: profile, reason: InactiveReason.updateFailing, since: since),
   ];
 }

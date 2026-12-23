@@ -8,6 +8,7 @@ import 'package:hiddify/core/app_info/app_info_provider.dart';
 import 'package:hiddify/core/directories/directories_provider.dart';
 import 'package:hiddify/core/localization/locale_preferences.dart';
 import 'package:hiddify/core/localization/translations.dart';
+import 'package:hiddify/core/model/region.dart';
 import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/core/preferences/general_preferences.dart';
 import 'package:hiddify/features/app_based_routing/data/app_list_contribution.dart';
@@ -21,6 +22,7 @@ import 'package:hiddify/features/crash_report/data/telegram_report_link.dart';
 import 'package:hiddify/features/profile/add/phone_import/phone_import_notifier.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/utils/utils.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart' show FutureProvider;
 import 'package:installed_apps/installed_apps.dart';
 import 'package:path/path.dart' as p;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -32,18 +34,22 @@ part 'app_list_notifier.g.dart';
 @Riverpod(keepAlive: true)
 Future<Uint8List?> appLogo(Ref ref, String packageName) async => (await InstalledApps.getAppInfo(packageName))?.icon;
 
+final routingPackagesProvider = FutureProvider.autoDispose<Set<String>>((ref) async {
+  final apps = await InstalledApps.getInstalledApps(
+    excludeSystemApps: false,
+    excludeNonLaunchableApps: false,
+    detectPlatformType: false,
+  );
+  return apps.map((app) => app.packageName).toSet();
+});
+
 @riverpod
 class AppList extends _$AppList with AppLogger {
   @override
   Stream<Map<String, int>> build(AppProxyMode? mode) {
     if (mode == null) return Stream.value({});
-    final appsInfo = InstalledApps.getInstalledApps(
-      excludeSystemApps: false,
-      excludeNonLaunchableApps: false,
-      detectPlatformType: false,
-    );
-    return Stream.fromFuture(appsInfo).asyncExpand((appsInfo) {
-      final phonePkgs = appsInfo.map((e) => e.packageName).toSet();
+    final installed = ref.watch(routingPackagesProvider.future);
+    return Stream.fromFuture(installed).asyncExpand((phonePkgs) {
       return ref.watch(appProxyDataSourceProvider).watchFilterForDisplay(phonePkgs: phonePkgs, mode: mode).map((
         entryList,
       ) {
@@ -60,6 +66,7 @@ class AppList extends _$AppList with AppLogger {
 
   Future<void> clearAll() async {
     loggy.info('Clearing all items');
+    if (mode == AppProxyMode.exclude) await ref.read(Preferences.autoAppsSelectionOffByUser.notifier).update(true);
     await ref.read(appProxyDataSourceProvider).clearAll(mode: mode!);
     await ref.read(Preferences.autoAppsSelectionRegion.notifier).update(null);
     ref.read(autoSelectionIssueProvider.notifier).update(null);
@@ -156,7 +163,7 @@ class AppList extends _$AppList with AppLogger {
     required List<String> removed,
     required Map<String, String> names,
   }) async {
-    final region = ref.read(ConfigOptions.region);
+    final region = ref.read(Preferences.autoAppsSelectionRegion) ?? ref.read<Region>(ConfigOptions.region);
     final mode = ref.read(Preferences.perAppProxyMode);
     final infoFuture = ref.read(appInfoProvider.future);
     final tvFuture = ref.read(isAndroidTvProvider.future);
@@ -189,7 +196,7 @@ class AppList extends _$AppList with AppLogger {
   /// you removed. The share sheet has already shown both lists, so nothing asks again here.
   Future<void> shareOnGithub({required List<String> added, required List<String> removed}) async {
     final t = ref.read(translationsProvider).requireValue;
-    final region = ref.read(ConfigOptions.region);
+    final region = ref.read(Preferences.autoAppsSelectionRegion) ?? ref.read<Region>(ConfigOptions.region);
     final mode = ref.read(Preferences.perAppProxyMode);
     final title = '${region.name} | ${mode.present(t)}';
     final body =
