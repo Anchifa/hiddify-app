@@ -26,7 +26,7 @@ GOOS=android CGO_ENABLED=1 "$(go env GOPATH)/bin/gobind" -lang=go,java -outdir="
 cd "$work"
 mkdir classes headers
 find gen/java -name '*.java' > files
-javac -encoding UTF-8 -source 8 -target 8 -classpath "$ANDROID_HOME/platforms/android-37/android.jar" -d classes -h headers @files
+javac -encoding UTF-8 -source 8 -target 8 -classpath "$ANDROID_HOME/platforms/android-36/android.jar" -d classes -h headers @files
 # Reject a mismatch before packaging or signing the APK.
 grep -hoE 'Java_[a-zA-Z0-9_]+' headers/*.h | sort -u > required
 test -s required

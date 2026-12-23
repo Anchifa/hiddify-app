@@ -91,7 +91,7 @@ jobs:
       - name: Recover pinned Android core from Trail 6.0.1
         if: inputs.trail-core
         run: |
-          sdkmanager 'platforms;android-37'
+          sdkmanager 'platforms;android-36'
           bash .github/trail-android-core.sh
       - uses: ./.github/actions/setup-flutter
         with:
