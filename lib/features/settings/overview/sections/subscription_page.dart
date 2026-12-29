@@ -5,6 +5,7 @@ import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/features/profile/data/subscription_identity.dart';
 import 'package:hiddify/features/profile/protection/config_public_key_tile.dart';
 import 'package:hiddify/features/settings/widget/preference_tile.dart';
+import 'package:hiddify/features/trail_traffic/traffic_tile.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -73,6 +74,7 @@ class SubscriptionPage extends ConsumerWidget {
             ),
           ),
           const ConfigPublicKeyTile(),
+          const TrailTrafficTile(),
         ],
       ),
     );
