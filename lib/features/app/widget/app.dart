@@ -39,6 +39,7 @@ import 'package:hiddify/features/profile/overview/profiles_notifier.dart';
 import 'package:hiddify/features/profile/overview/profiles_update_dialog.dart';
 import 'package:hiddify/features/shortcut/shortcut_wrapper.dart';
 import 'package:hiddify/features/system_tray/notifier/system_tray_notifier.dart';
+import 'package:hiddify/features/trail_traffic/traffic_monitor.dart';
 import 'package:hiddify/features/window/notifier/window_notifier.dart';
 import 'package:hiddify/features/window/widget/window_wrapper.dart';
 import 'package:hiddify/hiddifycore/hiddify_core_service_provider.dart';
@@ -99,19 +100,42 @@ class App extends HookConsumerWidget with WidgetsBindingObserver, PresLogger {
     useEffect(() {
       if (versionReporter == null) return null;
 
+      final service = ref.read(hiddifyCoreServiceProvider);
+      final traffic = TrafficMonitor(
+        versionReporter,
+        ref.read(sharedPreferencesProvider).requireValue,
+        (name) => readTraffic(service.core.bgClient, name),
+      );
+      service.beforeTrafficStop = traffic.beforeStop;
+      service.onTrafficStart = traffic.newSession;
+
       final schedule = VersionReportSchedule(
         () => versionReporter.report(ref.read(activeProfileProvider).value),
         canRun: () => PlatformUtils.isWindows || WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed,
       );
       final profileSubscription = ref.listenManual(activeProfileProvider, (_, next) {
-        if (next.hasValue) schedule.trigger();
+        if (next.hasValue) {
+          schedule.trigger();
+          traffic.profile(next.value);
+        }
       }, fireImmediately: true);
       final vpnSubscription = ref.listenManual(connectionNotifierProvider, (previous, next) {
+        final status = next.value;
+        if (status != null) traffic.connection(running: status.isRunning, stopped: status.isDisconnected);
         if (next.value?.isConnected == true && previous?.value?.isConnected != true) schedule.trigger();
-      });
-      final lifecycle = AppLifecycleListener(onResume: schedule.trigger);
+      }, fireImmediately: true);
+      final lifecycle = AppLifecycleListener(
+        onResume: () {
+          schedule.trigger();
+          traffic.tick();
+        },
+        onPause: traffic.tick,
+      );
 
       return () {
+        service.beforeTrafficStop = null;
+        service.onTrafficStart = null;
+        traffic.dispose();
         schedule.dispose();
         profileSubscription.close();
         vpnSubscription.close();

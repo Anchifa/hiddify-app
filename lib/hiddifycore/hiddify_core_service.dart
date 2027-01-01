@@ -33,6 +33,8 @@ class HiddifyCoreService with InfraLogger {
   final Ref ref;
 
   final CoreInterface core;
+  Future<void> Function()? beforeTrafficStop;
+  void Function()? onTrafficStart;
 
   CoreStatus currentState = const CoreStatus.stopped();
   final statusController = BehaviorSubject<CoreStatus>();
@@ -234,6 +236,7 @@ class HiddifyCoreService with InfraLogger {
   TaskEither<ConnectionFailure, Unit> start(String path, String name, bool disableMemoryLimit) {
     return TaskEither(() async {
       final stops = _stopRequests.value;
+      onTrafficStart?.call();
       // the last connection's list, or a new one would first show its proxies and flags
       latest = OutboundGroupList();
       statusController.add(currentState = const CoreStatus.starting());
@@ -360,6 +363,7 @@ class HiddifyCoreService with InfraLogger {
       loggy.debug("stopping");
       // a start still waiting gives up, whoever manages the core
       _stopRequests.add(_stopRequests.value + 1);
+      await beforeTrafficStop?.call();
       // Mobile (and macOS) publish status via managedStatus from the platform VPN
       // service. Waiting on gRPC stop *before* the platform stop deadlocks: the
       // EventChannel only emits Stopped after MethodChannel stop runs (#2395).
@@ -430,6 +434,7 @@ class HiddifyCoreService with InfraLogger {
   TaskEither<String, Unit> reload(String path, String name, bool disableMemoryLimit) {
     return TaskEither(() async {
       loggy.debug("hot reloading");
+      await beforeTrafficStop?.call();
       // a connection in the VPN service or a Network Extension reloads there: their control port
       // refuses the core's own hot reload
       final managed = await core.reloadManaged(path, name, disableMemoryLimit);
@@ -458,6 +463,8 @@ class HiddifyCoreService with InfraLogger {
   TaskEither<String, Unit> restart(String path, String name, bool disableMemoryLimit) {
     return TaskEither(() async {
       loggy.debug("restarting");
+      await beforeTrafficStop?.call();
+      onTrafficStart?.call();
       if (core.managesLifecycle) {
         try {
           // a connection in the VPN service restarts there, without being torn down and installed

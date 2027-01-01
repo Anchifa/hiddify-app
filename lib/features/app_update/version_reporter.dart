@@ -61,6 +61,45 @@ class VersionReporter with AppLogger {
   final DateTime Function() _clock;
   final _inFlight = <String>{};
 
+  String? _reportToken(ProfileEntity? profile) {
+    if (profile is! RemoteProfileEntity) return null;
+    final token = profile.populatedHeaders?[versionReportKeyHeader];
+    return token is String && _tokens.stringMatch(token) == token ? token : null;
+  }
+
+  String? trafficScope(ProfileEntity? profile) {
+    final token = _reportToken(profile);
+    return token == null ? null : sha256.convert(utf8.encode('$_endpoint\n$token')).toString();
+  }
+
+  Future<bool> sendTraffic(ProfileEntity profile, Map<String, Object> totals) async {
+    final token = _reportToken(profile);
+    if (token == null) return false;
+    try {
+      final installation = _preferences.getString(_installationKey) ?? const Uuid().v4();
+      if (!await _preferences.setString(_installationKey, installation)) return false;
+      final response = await _client.postUri<void>(
+        _endpoint,
+        data: {
+          'installation_id': installation,
+          'version': _appInfo.version,
+          'platform': _appInfo.operatingSystem,
+          'observed_at': _clock().toUtc().toIso8601String(),
+          'traffic': totals,
+        },
+        options: Options(
+          contentType: Headers.jsonContentType,
+          headers: {'Authorization': 'Bearer $token'},
+          followRedirects: false,
+        ),
+      );
+      return response.statusCode == 204 && response.headers.value('x-trail-traffic') == 'stored';
+    } catch (error) {
+      loggy.debug('traffic delivery failed (${error.runtimeType})');
+      return false;
+    }
+  }
+
   static Uri? parseEndpoint(String configured) {
     final uri = Uri.tryParse(configured);
     if (uri == null ||
@@ -77,9 +116,8 @@ class VersionReporter with AppLogger {
 
   /// Returns false when delivery should be retried.
   Future<bool> report(ProfileEntity? profile) async {
-    if (profile is! RemoteProfileEntity) return true;
-    final token = profile.populatedHeaders?[versionReportKeyHeader];
-    if (token is! String || _tokens.stringMatch(token) != token) return true;
+    final token = _reportToken(profile);
+    if (token == null) return true;
     final scope = sha256.convert(utf8.encode('$_endpoint\n$token'));
     final key = 'trail_version_report_$scope';
     if (!_inFlight.add(key)) return true;

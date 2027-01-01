@@ -1,10 +1,14 @@
 import 'package:dio/dio.dart';
+import 'package:fixnum/fixnum.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hiddify/core/model/app_info_entity.dart';
 import 'package:hiddify/core/model/environment.dart';
 import 'package:hiddify/features/app_update/version_reporter.dart';
 import 'package:hiddify/features/profile/data/profile_parser.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
+import 'package:hiddify/features/trail_traffic/traffic_ledger.dart';
+import 'package:hiddify/features/trail_traffic/traffic_monitor.dart';
+import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const _token = 'JFzbhAfA2Eon00FHXAslh6zRBbFNDdN2PY17Tej_3mo';
@@ -42,7 +46,15 @@ void main() {
             if (offline) {
               handler.reject(DioException(requestOptions: options, type: DioExceptionType.connectionError));
             } else {
-              handler.resolve(Response<void>(requestOptions: options, statusCode: 204));
+              handler.resolve(
+                Response<void>(
+                  requestOptions: options,
+                  statusCode: 204,
+                  headers: Headers.fromMap({
+                    'x-trail-traffic': ['stored'],
+                  }),
+                ),
+              );
             }
           },
         ),
@@ -194,6 +206,46 @@ void main() {
     await tester.pump(const Duration(minutes: 14));
     expect(attempts, 3);
     schedule.dispose();
+  });
+
+  test('traffic survives an offline disconnect, uses version identity and retries without secrets', () async {
+    final agent = reporter();
+    final profile = _remote(_token);
+    await agent.report(profile);
+    final ledger = TrafficLedger(preferences, agent.trafficScope(profile)!);
+    var bytes = 100;
+    final monitor = TrafficMonitor(
+      agent,
+      preferences,
+      (name) async => OutboundGroupList(
+        items: [
+          OutboundGroup(
+            items: [OutboundInfo(tag: 'private address', type: 'Hysteria2')..download = Int64(bytes)],
+          ),
+        ],
+      ),
+    );
+    addTearDown(monitor.dispose);
+    offline = true;
+    monitor.profile(profile);
+    monitor.connection(running: true, stopped: false);
+    await monitor.checkpoint();
+    bytes = 150;
+    await monitor.beforeStop();
+    monitor.connection(running: false, stopped: true);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(ledger.pending(DateTime.now()).single['hy'], [150, 0]);
+    bytes = 200;
+    offline = false;
+    monitor.connection(running: true, stopped: false);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    final data = requests.last.data as Map;
+    expect(data['installation_id'], (requests.first.data as Map)['installation_id']);
+    expect((data['traffic'] as Map)['hy'], [350, 0]);
+    expect(data.toString(), isNot(contains('private address')));
+    expect(requests.last.followRedirects, isFalse);
+    expect(ledger.pending(DateTime.now()), isEmpty);
+    monitor.dispose();
   });
 
   test('allows just a fixed HTTPS endpoint without embedded credentials or query', () {
