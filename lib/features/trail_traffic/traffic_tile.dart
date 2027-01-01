@@ -15,7 +15,7 @@ class TrailTrafficTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => ListTile(
     leading: const Icon(Icons.swap_vert_rounded),
-    title: const Text('Трафик Trail Pilot'),
+    title: const Text('Трафик Trail'),
     subtitle: const Text('Текущий сеанс и сохранённый объём VPN за сегодня'),
     onTap: () {
       final service = ref.read(hiddifyCoreServiceProvider);
@@ -65,7 +65,7 @@ class _TrafficDialogState extends State<TrafficDialog> {
     builder: (context, result) {
       final loading = result.connectionState != ConnectionState.done;
       return AlertDialog(
-        title: const Text('Трафик Trail Pilot'),
+        title: const Text('Трафик Trail'),
         scrollable: true,
         content: SizedBox(
           width: 420,
